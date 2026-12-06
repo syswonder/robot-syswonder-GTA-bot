@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+runtime_dir="${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/gta-robonix"
+xauth_file="$runtime_dir/xvnc-xauth-52"
+viewer="$runtime_dir/gta-relative-viewer"
+source_file="$script_dir/gta-viewer.c"
+
+if [[ ! -r "$xauth_file" ]]; then
+    echo 'The GTA background display :52 is unavailable.' >&2
+    exit 1
+fi
+if [[ ! -x "$viewer" || "$source_file" -nt "$viewer" ]]; then
+    read -r -a build_flags <<< "$(pkg-config --cflags --libs sdl2 x11)"
+    cc -std=c11 -O2 -Wall -Wextra "$source_file" "${build_flags[@]}" \
+        -l:libXtst.so.6 -o "$viewer"
+fi
+
+# SDL uses the desktop session; only the X11 game connection uses this file.
+exec "$viewer" "$xauth_file"

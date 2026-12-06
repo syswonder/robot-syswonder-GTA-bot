@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<robot name="gta_robot">
+  <link name="gta_base_link"/>
+  <link name="gta_laser"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="gta_base_link"/>
+    <child link="gta_laser"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

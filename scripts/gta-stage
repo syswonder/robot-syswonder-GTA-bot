@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Stage Script Hook V + GtaRobonix.asi into the GTA V directory, reversibly.
+
+Default is a DRY RUN that only prints the plan. Pass --apply to modify files.
+Refuses to act while GTA5.exe is running. Every change is recorded with the
+original state and SHA-256 in artifacts/stage/<run-id>/manifest.json so
+scripts/gta-rollback can reverse it exactly.
+
+We keep GTA5_BE.exe and all other originals untouched. `args.txt` (author's
+BattleEye-off helper) is NOT installed by default; opt in with --with-args.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+
+from gta_paths import game_dir
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHV_BIN = os.getenv("SHV_BIN", "")
+PLUGIN_ASI = os.path.join(REPO, "plugin/build/GtaRobonix.asi")
+EXPECTED_EXE_SHA = "677e4e355cfbdb13273b1d992407e3c261b3a108dc4dd5c8a0c4c1da651802e5"
+DEFAULT_INI = """# GtaRobonix.asi runtime config (key=value)
+host=127.0.0.1
+port=55900
+origin_x=0
+origin_y=0
+origin_z=0
+anchor_heading_deg=270
+max_walk_mps=0.8
+lookahead_m=0.6
+scan_height_m=0.60
+emit_state_hz=20
+emit_scan_hz=10
+scan_enabled=1
+log_enabled=1
+"""
+
+
+def sha256(path):
+    if not os.path.isfile(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for c in iter(lambda: f.read(1 << 20), b""):
+            h.update(c)
+    return h.hexdigest()
+
+
+def game_running():
+    r = subprocess.run(["pgrep", "-x", r"GTA5\.exe"], capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
+def atomic_copy(src, dst):
+    tmp = dst + ".gta-staging.tmp"
+    shutil.copy2(src, tmp)
+    os.replace(tmp, dst)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true", help="actually modify the game dir")
+    ap.add_argument("--with-args", action="store_true", help="also install args.txt (BE-off)")
+    ap.add_argument("--run-id", default=time.strftime("%Y%m%dT%H%M%S"))
+    args = ap.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.run_id):
+        ap.error("--run-id must be a single name containing letters, numbers, dots, underscores or hyphens")
+
+    GAME_DIR = str(game_dir())
+    if not getattr(args, "outdoor_update", False) and not SHV_BIN:
+        ap.error("Set SHV_BIN to the Script Hook V binary directory")
+    if not os.path.isdir(GAME_DIR):
+        raise SystemExit(f"game dir missing: {GAME_DIR}")
+    exe = os.path.join(GAME_DIR, "GTA5.exe")
+    exe_sha = sha256(exe)
+    if exe_sha != EXPECTED_EXE_SHA:
+        message = f"GTA5.exe sha {exe_sha} != expected {EXPECTED_EXE_SHA}; revalidate the game and Script Hook V versions"
+        if args.apply:
+            raise SystemExit(message)
+        print(f"WARN: {message}")
+
+    installs = [
+        (os.path.join(SHV_BIN, "ScriptHookV.dll"), "ScriptHookV.dll"),
+        (os.path.join(SHV_BIN, "dinput8.dll"), "dinput8.dll"),
+        (PLUGIN_ASI, "GtaRobonix.asi"),
+        ("<generated>", "GtaRobonix.ini"),
+    ]
+    if args.with_args:
+        installs.append((os.path.join(SHV_BIN, "args.txt"), "args.txt"))
+
+    for src, name in installs:
+        if src != "<generated>" and not os.path.isfile(src):
+            raise SystemExit(f"missing source: {src}")
+
+    plan = []
+    for src, name in installs:
+        dst = os.path.join(GAME_DIR, name)
+        orig = sha256(dst) if os.path.exists(dst) else None
+        plan.append({"name": name, "dst": dst, "src": src,
+                     "original_sha256": orig, "source_sha256":
+                     sha256(src) if src != "<generated>" else sha256_bytes(DEFAULT_INI.encode())})
+
+    print(f"game dir : {GAME_DIR}")
+    print(f"run id   : {args.run_id}")
+    print(f"mode     : {'APPLY' if args.apply else 'DRY-RUN'}")
+    for p in plan:
+        state = "absent" if p["original_sha256"] is None else "present(" + p["original_sha256"][:12] + ")"
+        print(f"  install {p['name']:20s} <- {os.path.basename(p['src']):24s} [{state}]")
+    print("launch option needed (App 271590):")
+    print('  WINEDLLOVERRIDES="dinput8=n,b" %command%')
+
+    if not args.apply:
+        print("\n[dry-run] no files changed. Re-run with --apply after closing GTA V.")
+        return 0
+
+    if game_running():
+        raise SystemExit("refusing to stage: GTA5.exe is running. Exit the game fully first.")
+
+    outdir = os.path.join(REPO, "artifacts/stage", args.run_id)
+    os.makedirs(outdir, exist_ok=False)
+    manifest = {"run_id": args.run_id, "when": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                "game_dir": GAME_DIR, "entries": []}
+    for p in plan:
+        entry = dict(p)
+        dst = p["dst"]
+        if p["original_sha256"] is not None:
+            bak = os.path.join(outdir, p["name"] + ".orig")
+            shutil.copy2(dst, bak)
+            entry["backup"] = bak
+        entry["installed_sha256"] = p["source_sha256"]
+        manifest["entries"].append(entry)
+
+    mpath = os.path.join(outdir, "manifest.json")
+    with open(mpath + ".tmp", "w") as f:
+        json.dump(manifest, f, indent=2)
+    os.replace(mpath + ".tmp", mpath)
+    print(f"\nmanifest: {mpath}", flush=True)
+
+    for entry in manifest["entries"]:
+        dst = entry["dst"]
+        if sha256(dst) != entry["original_sha256"]:
+            raise SystemExit(f"{dst} changed during staging; consult {mpath} to roll back")
+        if entry["src"] == "<generated>":
+            data = DEFAULT_INI.encode()
+            tmp = dst + ".gta-staging.tmp"
+            with open(tmp, "wb") as f:
+                f.write(data)
+            os.replace(tmp, dst)
+        else:
+            atomic_copy(entry["src"], dst)
+        if sha256(dst) != entry["installed_sha256"]:
+            raise SystemExit(f"installed hash mismatch for {dst}; consult {mpath} to roll back")
+        print(f"  installed {entry['name']} sha={entry['installed_sha256'][:12]}")
+
+    print("Now set the launch option in Steam (game properties) or keep an existing equivalent,")
+    print("then launch story mode. Roll back with: scripts/gta-rollback --apply --manifest " + mpath)
+    return 0
+
+
+def sha256_bytes(b):
+    h = hashlib.sha256()
+    h.update(b)
+    return h.hexdigest()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

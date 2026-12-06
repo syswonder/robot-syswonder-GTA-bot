@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir="$(cd "$(dirname "$0")/.." && pwd)"
+map_build="$project_dir/gta_static_map/rbnx-build"
+python_bin="${GTA_ROS_PYTHON:-$map_build/venv/bin/python}"
+proto_dir="$map_build/codegen/proto_gen"
+if [[ ! -x "$python_bin" || ! -f "$proto_dir/navigation_pb2.py" ]]; then
+    echo 'Build the project or run rbnx build -p gta_static_map first.' >&2
+    exit 2
+fi
+api_dir="$(rbnx path robonix-api)"
+export PYTHONPATH="$proto_dir:$api_dir${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+exec "$python_bin" -u "$project_dir/scripts/gta_nav.py" "$@"

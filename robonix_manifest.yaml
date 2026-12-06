@@ -1,0 +1,73 @@
+manifestVersion: 1
+name: gta-robonix-deploy
+
+# Dedicated ports, ROS domain and container for this deployment.
+env:
+  ROS_DOMAIN_ID: "72"
+  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+  ROBONIX_NAV2_CONTAINER: gta-robonix-nav2
+  ROBONIX_NAV2_IMAGE: robonix-nav2:gta-robonix
+  GTA_BRIDGE_PORT: "55900"
+  GTA_ATLAS: 127.0.0.1:55292
+
+system:
+  atlas:
+    listen: 127.0.0.1:55292
+    log: info
+  soma:
+    # Independent port (default is 50091). robot_yaml carries the 0.5 m
+    # footprint that the Nav2 wrapper resolves via soma/footprint.
+    listen: 127.0.0.1:55291
+    robot_yaml: ./soma.yaml
+    log: info
+
+primitive:
+  - name: gta_primitive
+    path: ./gta_primitive
+    config:
+      host: 127.0.0.1
+      port: 55900
+      odom_topic: /gta/odom
+      scan_topic: /gta/scan
+      cmd_vel_topic: /gta/cmd_vel
+      odom_frame: gta_odom
+      base_frame: gta_base_link
+      laser_frame: gta_laser
+      depth_enabled: false
+      camera_frame: gta_camera_optical_frame
+      camera_forward_m: 0.20
+      camera_height_m: 1.0
+      floor_height_m: 0.0
+      laser_height_m: 1.0
+      depth_max_age_s: 2.5
+      publish_hz: 20
+      cmd_ttl_ms: 500
+      stale_s: 2.0
+      max_linear_mps: 1.0
+      max_angular_rps: 1.5
+
+service:
+  - name: gta_static_map
+    path: ./gta_static_map
+    config:
+      map_yaml: config/gta_map.yaml
+      map_topic: /gta/map
+      map_to_odom: [0.0, 0.0, 0.0]
+
+  - name: nav2
+    url: https://github.com/syswonder/service-navigation-rbnx
+    branch: main
+    config:
+      params_file: config/nav2_params.yaml
+      use_sim_time: false
+      provider_ids:
+        map: gta_static_map
+        odom: gta_primitive
+        scan: gta_primitive
+      velocity_output_topic: /gta/cmd_vel
+      dynamic_speed:
+        max_linear_speed_mps: 0.8
+        default_percentage: 60
+        step_percentage: 20
+        min_percentage: 20
+      guard_terminal_xy_m: 0.15

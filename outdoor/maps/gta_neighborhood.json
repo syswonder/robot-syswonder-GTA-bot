@@ -1,0 +1,4156 @@
+{
+  "version": 2,
+  "campus_id": "gta_neighborhood",
+  "name": "主园区地图",
+  "frame": "campus_rtk",
+  "areas": [],
+  "nodes": [
+    {
+      "id": "n_cf79d7c1",
+      "x": 52.299,
+      "y": -1313.113,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b134ba3a",
+      "x": 53.735,
+      "y": -1315.083,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9443badc",
+      "x": 54.636,
+      "y": -1316.891,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_28b9e998",
+      "x": 55.902,
+      "y": -1319.436,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_e5f30a30",
+      "x": 57.009,
+      "y": -1321.418,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_06e17d79",
+      "x": 58.126,
+      "y": -1323.239,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f084217c",
+      "x": 59.215,
+      "y": -1324.953,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_004d195f",
+      "x": 60.352,
+      "y": -1326.7,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_21510ce9",
+      "x": 61.335,
+      "y": -1328.486,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7ffdc3e1",
+      "x": 61.991,
+      "y": -1330.391,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3f180dbf",
+      "x": 62.092,
+      "y": -1332.642,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ba1f3d22",
+      "x": 61.947,
+      "y": -1334.945,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4a9bbe91",
+      "x": 61.744,
+      "y": -1337.156,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_67d1173e",
+      "x": 57.891,
+      "y": -1345.141,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c1fdcacb",
+      "x": 56.342,
+      "y": -1346.951,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c23ef2da",
+      "x": 54.733,
+      "y": -1348.191,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d680541b",
+      "x": 52.91,
+      "y": -1349.217,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_81049f76",
+      "x": 50.733,
+      "y": -1350.093,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_19ad71e7",
+      "x": 48.783,
+      "y": -1350.551,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7c9ac4bd",
+      "x": 46.403,
+      "y": -1350.893,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2b7f9d2a",
+      "x": 44.083,
+      "y": -1351.095,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d1ffb17b",
+      "x": 41.656,
+      "y": -1351.28,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_bbab09d8",
+      "x": 39.373,
+      "y": -1351.432,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9ac9afb9",
+      "x": 36.99,
+      "y": -1351.437,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c0ebb2e5",
+      "x": 34.7,
+      "y": -1351.388,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0c101b93",
+      "x": 32.201,
+      "y": -1351.335,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f1e8b0c3",
+      "x": 29.998,
+      "y": -1351.288,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a9650607",
+      "x": 27.912,
+      "y": -1351.227,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3f1a5377",
+      "x": 25.751,
+      "y": -1351.273,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4ac5403b",
+      "x": 23.747,
+      "y": -1351.246,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_45f751cc",
+      "x": 21.578,
+      "y": -1351.442,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ee126344",
+      "x": 19.432,
+      "y": -1351.43,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_26e5c3da",
+      "x": 17.053,
+      "y": -1351.416,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9490c232",
+      "x": 14.816,
+      "y": -1351.563,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7c9a742a",
+      "x": 12.532,
+      "y": -1351.548,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8adfe44f",
+      "x": 10.501,
+      "y": -1351.533,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_bfa775e4",
+      "x": 8.264,
+      "y": -1351.519,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_123ca346",
+      "x": 6.235,
+      "y": -1351.834,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a79045b5",
+      "x": 4.213,
+      "y": -1351.821,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7627f552",
+      "x": 2.088,
+      "y": -1351.807,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_276d4f80",
+      "x": -0.162,
+      "y": -1351.792,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_db04b52b",
+      "x": -2.478,
+      "y": -1352.125,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d3081a03",
+      "x": -4.736,
+      "y": -1352.135,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c42167dc",
+      "x": -7.201,
+      "y": -1352.12,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_dc3f7a20",
+      "x": -9.463,
+      "y": -1352.106,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3ad08821",
+      "x": -11.847,
+      "y": -1352.304,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4d4ad795",
+      "x": -14.178,
+      "y": -1352.423,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d6b39bfe",
+      "x": -16.432,
+      "y": -1352.67,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_58385e6e",
+      "x": -18.773,
+      "y": -1352.654,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_564498f3",
+      "x": -21.079,
+      "y": -1352.809,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_083021d2",
+      "x": -23.505,
+      "y": -1352.794,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_e35a3c71",
+      "x": -25.736,
+      "y": -1352.781,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4aa6e85f",
+      "x": -28.127,
+      "y": -1352.766,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_baffe112",
+      "x": -30.18,
+      "y": -1352.754,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4b5553a9",
+      "x": -32.209,
+      "y": -1352.82,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_63983ced",
+      "x": -34.556,
+      "y": -1352.891,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_53312ac0",
+      "x": -36.802,
+      "y": -1352.866,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_108e6c48",
+      "x": -39.024,
+      "y": -1352.787,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3382e365",
+      "x": -41.404,
+      "y": -1352.684,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5bd2ec40",
+      "x": -43.754,
+      "y": -1352.644,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fd6014b4",
+      "x": -46.13,
+      "y": -1352.645,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_1360bc2e",
+      "x": -48.396,
+      "y": -1352.588,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d3d2446e",
+      "x": -50.412,
+      "y": -1352.525,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8049158e",
+      "x": -52.472,
+      "y": -1352.432,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0bb93311",
+      "x": -54.521,
+      "y": -1352.329,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4af1f6e1",
+      "x": -56.653,
+      "y": -1352.211,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f006d59a",
+      "x": -58.707,
+      "y": -1352.092,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a0efa28e",
+      "x": -60.71,
+      "y": -1351.976,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f602fb42",
+      "x": -63.018,
+      "y": -1351.841,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ca269852",
+      "x": -65.427,
+      "y": -1351.685,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b4b005f6",
+      "x": -67.73,
+      "y": -1351.148,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f268dd50",
+      "x": -69.901,
+      "y": -1350.35,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c17ee786",
+      "x": -71.976,
+      "y": -1349.495,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_26366fc6",
+      "x": -73.989,
+      "y": -1348.194,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c199512f",
+      "x": -75.848,
+      "y": -1346.827,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0ca99b78",
+      "x": -77.673,
+      "y": -1345.452,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5221fd01",
+      "x": -79.191,
+      "y": -1344.106,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_e8edf637",
+      "x": -81.01,
+      "y": -1342.443,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d8ef78c5",
+      "x": -82.545,
+      "y": -1340.803,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_de7b0ee2",
+      "x": -83.809,
+      "y": -1339.134,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4a3e3d0a",
+      "x": -85.615,
+      "y": -1337.397,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b499a693",
+      "x": -86.849,
+      "y": -1335.519,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_444f355d",
+      "x": -87.404,
+      "y": -1333.485,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_42406179",
+      "x": -88.242,
+      "y": -1331.043,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2dfe3561",
+      "x": -88.477,
+      "y": -1328.701,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f85a7e42",
+      "x": -88.635,
+      "y": -1326.676,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_012dcee1",
+      "x": -88.563,
+      "y": -1323.711,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8a8569d4",
+      "x": -88.906,
+      "y": -1321.614,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9f4b3e5a",
+      "x": -87.855,
+      "y": -1319.453,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2ca2117f",
+      "x": -86.338,
+      "y": -1318.404,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0c6ccdd5",
+      "x": -84.317,
+      "y": -1318.467,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_86b485f4",
+      "x": -81.945,
+      "y": -1318.532,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_1df36a3c",
+      "x": -78.951,
+      "y": -1318.169,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_49c6c6ac",
+      "x": -76.682,
+      "y": -1318.229,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_bef41b70",
+      "x": -74.473,
+      "y": -1318.254,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_462f0466",
+      "x": -72.167,
+      "y": -1318.237,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_6c63f5e3",
+      "x": -69.609,
+      "y": -1318.191,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f59d1a7b",
+      "x": -67.245,
+      "y": -1318.148,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8e046c16",
+      "x": -63.964,
+      "y": -1318.088,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_69014266",
+      "x": -61.947,
+      "y": -1318.066,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c5d93b8b",
+      "x": -59.625,
+      "y": -1318.043,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8067cac4",
+      "x": -57.243,
+      "y": -1318.019,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_146a0000",
+      "x": -55.162,
+      "y": -1317.998,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_dbc7a35e",
+      "x": -52.172,
+      "y": -1317.949,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4eb01376",
+      "x": -49.95,
+      "y": -1317.716,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9828a26d",
+      "x": -47.087,
+      "y": -1317.123,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d36ef11c",
+      "x": -44.838,
+      "y": -1315.184,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4b8ff75d",
+      "x": -43.851,
+      "y": -1313.164,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d74a8421",
+      "x": -43.507,
+      "y": -1311.109,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_afa47334",
+      "x": -43.106,
+      "y": -1308.719,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_35e8fb77",
+      "x": -42.773,
+      "y": -1306.732,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_95b1f32d",
+      "x": -42.36,
+      "y": -1304.756,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d3d3567a",
+      "x": -40.971,
+      "y": -1303.026,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5fe7ce1d",
+      "x": -39.201,
+      "y": -1302.315,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fcb5849b",
+      "x": -37.188,
+      "y": -1302.118,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ec6bc6ff",
+      "x": -34.883,
+      "y": -1302.141,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_bad6a638",
+      "x": -32.7,
+      "y": -1302.235,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_45b90c9b",
+      "x": -30.104,
+      "y": -1302.368,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_6d4817cd",
+      "x": -28.049,
+      "y": -1302.475,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5dce4c50",
+      "x": -25.004,
+      "y": -1302.632,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3cebfd76",
+      "x": -22.686,
+      "y": -1302.752,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fc54d102",
+      "x": -20.243,
+      "y": -1302.879,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_15b52910",
+      "x": -17.175,
+      "y": -1303.039,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_492f7c8d",
+      "x": -14.942,
+      "y": -1303.121,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_99ab0ada",
+      "x": -12.865,
+      "y": -1303.181,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c80056e2",
+      "x": -9.666,
+      "y": -1303.253,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_95c6e66a",
+      "x": -7.525,
+      "y": -1303.227,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3a28dccf",
+      "x": -5.173,
+      "y": -1303.188,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_650bc18f",
+      "x": -2.865,
+      "y": -1303.167,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_882124e2",
+      "x": -0.001,
+      "y": -1303.152,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ff3278ab",
+      "x": 2.077,
+      "y": -1303.158,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7d3aa5f3",
+      "x": 5.406,
+      "y": -1303.17,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4f1af4d9",
+      "x": 7.449,
+      "y": -1303.179,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f6749d40",
+      "x": 9.466,
+      "y": -1303.187,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_aa9c1594",
+      "x": 11.807,
+      "y": -1303.196,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_57182261",
+      "x": 13.825,
+      "y": -1303.204,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_49e18b06",
+      "x": 15.893,
+      "y": -1303.212,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7e3e5158",
+      "x": 18.017,
+      "y": -1303.221,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a41a9e6e",
+      "x": 20.29,
+      "y": -1303.23,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_1d30c799",
+      "x": 22.642,
+      "y": -1303.256,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2a8da265",
+      "x": 26.002,
+      "y": -1303.332,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_cfd2f3b8",
+      "x": 28.169,
+      "y": -1303.4,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f601e7d6",
+      "x": 30.502,
+      "y": -1303.503,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0f174e63",
+      "x": 32.521,
+      "y": -1303.612,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_50a2e981",
+      "x": 34.733,
+      "y": -1303.772,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3dc3294d",
+      "x": 37.121,
+      "y": -1304.057,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c2694d31",
+      "x": 39.923,
+      "y": -1304.49,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7dd48519",
+      "x": 42.273,
+      "y": -1304.994,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ba06e251",
+      "x": 45.356,
+      "y": -1305.772,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_bbccd28e",
+      "x": -14.883,
+      "y": -1445.902,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5eed4629",
+      "x": -14.893,
+      "y": -1448.306,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_73ea7c02",
+      "x": -14.487,
+      "y": -1450.446,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_218bed9f",
+      "x": -13.381,
+      "y": -1452.453,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ad5f0f70",
+      "x": -11.05,
+      "y": -1452.878,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_1cf18309",
+      "x": -8.986,
+      "y": -1452.774,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_12057604",
+      "x": -6.721,
+      "y": -1452.689,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_384b4afa",
+      "x": -4.655,
+      "y": -1452.738,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_afb251a2",
+      "x": -2.602,
+      "y": -1452.918,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_68ee90f6",
+      "x": -0.457,
+      "y": -1453.113,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ac51a346",
+      "x": 1.825,
+      "y": -1453.349,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_07fc1892",
+      "x": 4.018,
+      "y": -1453.695,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_63095e20",
+      "x": 6.267,
+      "y": -1454.307,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_504854ce",
+      "x": 8.988,
+      "y": -1455.318,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7351aeec",
+      "x": 11.306,
+      "y": -1456.237,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7b9e6d37",
+      "x": 13.428,
+      "y": -1457.19,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_33db9993",
+      "x": 16.187,
+      "y": -1458.755,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b7825153",
+      "x": 18.059,
+      "y": -1459.836,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5cf2362e",
+      "x": 20.111,
+      "y": -1460.777,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b2edbc63",
+      "x": 22.354,
+      "y": -1461.789,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fbeefb1a",
+      "x": 24.251,
+      "y": -1462.754,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_e2ffc9fd",
+      "x": 26.05,
+      "y": -1463.682,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_55307fe3",
+      "x": 27.832,
+      "y": -1464.777,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5cbda96b",
+      "x": 29.372,
+      "y": -1466.117,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_320b7424",
+      "x": 31.47,
+      "y": -1468.066,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2ba8c58d",
+      "x": 33.136,
+      "y": -1469.614,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_6a6c486e",
+      "x": 34.858,
+      "y": -1471.214,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8f026c68",
+      "x": 36.491,
+      "y": -1472.731,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_98f3d0e5",
+      "x": 38.132,
+      "y": -1474.262,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_30292b75",
+      "x": 39.896,
+      "y": -1475.982,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_63d2ceea",
+      "x": 41.313,
+      "y": -1477.397,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a228e089",
+      "x": 43.063,
+      "y": -1478.945,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_4b85f4d1",
+      "x": 44.749,
+      "y": -1480.353,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d3148838",
+      "x": 47.335,
+      "y": -1482.099,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f3b17393",
+      "x": 49.359,
+      "y": -1484.638,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_1569eb81",
+      "x": 51.032,
+      "y": -1485.388,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d80b41f9",
+      "x": 52.689,
+      "y": -1486.537,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a5bed0a5",
+      "x": 54.405,
+      "y": -1485.325,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_cf06c19c",
+      "x": 56.117,
+      "y": -1483.896,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_aec8defe",
+      "x": 57.622,
+      "y": -1482.383,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c61b2dee",
+      "x": 59.107,
+      "y": -1480.811,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c4b42e50",
+      "x": 60.589,
+      "y": -1479.247,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_775cbf78",
+      "x": 62.156,
+      "y": -1477.652,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_5136f589",
+      "x": 63.588,
+      "y": -1476.072,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7dad0726",
+      "x": 64.971,
+      "y": -1474.411,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_dcc2aae8",
+      "x": 66.348,
+      "y": -1472.69,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_983fe372",
+      "x": 67.625,
+      "y": -1471.043,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fa16b4f1",
+      "x": 68.863,
+      "y": -1469.45,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_6d83e88a",
+      "x": 70.265,
+      "y": -1467.574,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8bc023e8",
+      "x": 71.632,
+      "y": -1465.63,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_35b8ef83",
+      "x": 73.682,
+      "y": -1462.942,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_8b0ca25a",
+      "x": 75.58,
+      "y": -1460.387,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_7a7aa342",
+      "x": 77.844,
+      "y": -1457.623,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f163614b",
+      "x": 79.571,
+      "y": -1455.518,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_14af5b4b",
+      "x": 81.667,
+      "y": -1452.948,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_67bed337",
+      "x": 83.824,
+      "y": -1450.297,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c53cbfa7",
+      "x": 85.763,
+      "y": -1447.934,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2278df41",
+      "x": 87.899,
+      "y": -1445.341,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9ed6f5c0",
+      "x": 89.766,
+      "y": -1443.035,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_eb53e30b",
+      "x": 91.952,
+      "y": -1440.269,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c961e084",
+      "x": 94.131,
+      "y": -1437.742,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_471e8670",
+      "x": 96.402,
+      "y": -1435.236,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0e11f008",
+      "x": 98.642,
+      "y": -1432.925,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ded749f0",
+      "x": 101.0,
+      "y": -1430.509,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_77567cdc",
+      "x": 103.063,
+      "y": -1428.056,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_50976aa6",
+      "x": 105.11,
+      "y": -1425.504,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fa0a5ae3",
+      "x": 107.123,
+      "y": -1422.921,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a70612b5",
+      "x": 108.354,
+      "y": -1421.33,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a9e03783",
+      "x": 109.837,
+      "y": -1419.395,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f8e0fc00",
+      "x": 111.894,
+      "y": -1416.712,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_6461703c",
+      "x": 113.978,
+      "y": -1413.992,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_e63aec0b",
+      "x": 115.788,
+      "y": -1411.545,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_a5359fa4",
+      "x": 117.446,
+      "y": -1408.491,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_6fd980ff",
+      "x": 118.785,
+      "y": -1405.38,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_542ebcea",
+      "x": 119.28,
+      "y": -1402.637,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b7eeaa8c",
+      "x": 118.709,
+      "y": -1399.822,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f8e59f56",
+      "x": 117.416,
+      "y": -1396.542,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c72ae57f",
+      "x": 115.598,
+      "y": -1393.774,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_42229bcc",
+      "x": 113.523,
+      "y": -1391.846,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b8e65455",
+      "x": 111.027,
+      "y": -1390.233,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_16b4bd96",
+      "x": 107.906,
+      "y": -1388.262,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2fc35bea",
+      "x": 106.003,
+      "y": -1387.158,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_628bc866",
+      "x": 103.649,
+      "y": -1385.856,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f54888a3",
+      "x": 101.387,
+      "y": -1384.597,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_89dc9a91",
+      "x": 99.625,
+      "y": -1383.273,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d9afc3dc",
+      "x": 96.741,
+      "y": -1382.103,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_0c3a24bc",
+      "x": 94.188,
+      "y": -1381.416,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2dc1c5c4",
+      "x": 91.182,
+      "y": -1381.013,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2e6c52ab",
+      "x": 88.27,
+      "y": -1380.762,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_1a6194ea",
+      "x": 85.636,
+      "y": -1380.655,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3767aaa7",
+      "x": 82.894,
+      "y": -1380.438,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b22d1741",
+      "x": 80.417,
+      "y": -1380.128,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3ae8b1e5",
+      "x": 77.845,
+      "y": -1378.938,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_9b347250",
+      "x": 77.074,
+      "y": -1377.175,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_fff0e890",
+      "x": 76.519,
+      "y": -1374.656,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_c4d8c389",
+      "x": 75.911,
+      "y": -1371.881,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f98a7d6f",
+      "x": 75.266,
+      "y": -1368.692,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_806bb00c",
+      "x": 74.834,
+      "y": -1365.882,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_b6df4900",
+      "x": 74.522,
+      "y": -1363.013,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_3cc21336",
+      "x": 74.204,
+      "y": -1359.883,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ee51d2a3",
+      "x": 73.905,
+      "y": -1356.697,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_ff965153",
+      "x": 73.508,
+      "y": -1354.438,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_d8f4673b",
+      "x": 72.07,
+      "y": -1351.345,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_e91f03d4",
+      "x": 70.745,
+      "y": -1349.646,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_396ddcbb",
+      "x": 69.059,
+      "y": -1347.963,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_f006e76c",
+      "x": 67.547,
+      "y": -1346.568,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_bf6f412f",
+      "x": 65.335,
+      "y": -1345.011,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_754b95a7",
+      "x": 63.234,
+      "y": -1343.62,
+      "kind": "waypoint"
+    },
+    {
+      "id": "n_2b2bd126",
+      "x": 60.095,
+      "y": -1341.359,
+      "kind": "junction"
+    },
+    {
+      "id": "n_f854e99a",
+      "x": 49.577,
+      "y": -1308.583,
+      "kind": "junction"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_f947ec71",
+      "from": "n_f854e99a",
+      "to": "n_cf79d7c1",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_8cb8bf2b",
+      "from": "n_cf79d7c1",
+      "to": "n_b134ba3a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_41c96a4d",
+      "from": "n_b134ba3a",
+      "to": "n_9443badc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_98b3e4d2",
+      "from": "n_9443badc",
+      "to": "n_28b9e998",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_0035ca1f",
+      "from": "n_28b9e998",
+      "to": "n_e5f30a30",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_753b7983",
+      "from": "n_e5f30a30",
+      "to": "n_06e17d79",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c898ef73",
+      "from": "n_06e17d79",
+      "to": "n_f084217c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_da5faa46",
+      "from": "n_f084217c",
+      "to": "n_004d195f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1fb3f794",
+      "from": "n_004d195f",
+      "to": "n_21510ce9",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_5ad127be",
+      "from": "n_21510ce9",
+      "to": "n_7ffdc3e1",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_3c2b89e5",
+      "from": "n_7ffdc3e1",
+      "to": "n_3f180dbf",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2e96c291",
+      "from": "n_3f180dbf",
+      "to": "n_ba1f3d22",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_80e8f681",
+      "from": "n_ba1f3d22",
+      "to": "n_4a9bbe91",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_63517ac5",
+      "from": "n_4a9bbe91",
+      "to": "n_2b2bd126",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_4f0d8803",
+      "from": "n_2b2bd126",
+      "to": "n_67d1173e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_8552c6e0",
+      "from": "n_67d1173e",
+      "to": "n_c1fdcacb",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_babba1cc",
+      "from": "n_c1fdcacb",
+      "to": "n_c23ef2da",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ee65cdac",
+      "from": "n_c23ef2da",
+      "to": "n_d680541b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_91854e4a",
+      "from": "n_d680541b",
+      "to": "n_81049f76",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ecc1e6d0",
+      "from": "n_81049f76",
+      "to": "n_19ad71e7",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1c89ac50",
+      "from": "n_19ad71e7",
+      "to": "n_7c9ac4bd",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e048610e",
+      "from": "n_7c9ac4bd",
+      "to": "n_2b7f9d2a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c009298a",
+      "from": "n_2b7f9d2a",
+      "to": "n_d1ffb17b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_cd534d27",
+      "from": "n_d1ffb17b",
+      "to": "n_bbab09d8",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f87139fe",
+      "from": "n_bbab09d8",
+      "to": "n_9ac9afb9",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e3280d98",
+      "from": "n_9ac9afb9",
+      "to": "n_c0ebb2e5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_dcdb4681",
+      "from": "n_c0ebb2e5",
+      "to": "n_0c101b93",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_19062e60",
+      "from": "n_0c101b93",
+      "to": "n_f1e8b0c3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_20437c57",
+      "from": "n_f1e8b0c3",
+      "to": "n_a9650607",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_3194c175",
+      "from": "n_a9650607",
+      "to": "n_3f1a5377",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_273f57ac",
+      "from": "n_3f1a5377",
+      "to": "n_4ac5403b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1c0f6d65",
+      "from": "n_4ac5403b",
+      "to": "n_45f751cc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fcb9c449",
+      "from": "n_45f751cc",
+      "to": "n_ee126344",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_46ac398d",
+      "from": "n_ee126344",
+      "to": "n_26e5c3da",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c74f19c7",
+      "from": "n_26e5c3da",
+      "to": "n_9490c232",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ed0ef1d2",
+      "from": "n_9490c232",
+      "to": "n_7c9a742a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f4b7060d",
+      "from": "n_7c9a742a",
+      "to": "n_8adfe44f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_edea8a0c",
+      "from": "n_8adfe44f",
+      "to": "n_bfa775e4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d59561cf",
+      "from": "n_bfa775e4",
+      "to": "n_123ca346",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_8ca11698",
+      "from": "n_123ca346",
+      "to": "n_a79045b5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7e413c19",
+      "from": "n_a79045b5",
+      "to": "n_7627f552",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b47aaa41",
+      "from": "n_7627f552",
+      "to": "n_276d4f80",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c9a1435c",
+      "from": "n_276d4f80",
+      "to": "n_db04b52b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b29c10ec",
+      "from": "n_db04b52b",
+      "to": "n_d3081a03",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_633dfd50",
+      "from": "n_d3081a03",
+      "to": "n_c42167dc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_da5c042e",
+      "from": "n_c42167dc",
+      "to": "n_dc3f7a20",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_37bc3b2e",
+      "from": "n_dc3f7a20",
+      "to": "n_3ad08821",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_4d617d33",
+      "from": "n_3ad08821",
+      "to": "n_4d4ad795",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d17337ea",
+      "from": "n_4d4ad795",
+      "to": "n_d6b39bfe",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1197c257",
+      "from": "n_d6b39bfe",
+      "to": "n_58385e6e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_beb79982",
+      "from": "n_58385e6e",
+      "to": "n_564498f3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f657f65e",
+      "from": "n_564498f3",
+      "to": "n_083021d2",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e65aa2e4",
+      "from": "n_083021d2",
+      "to": "n_e35a3c71",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_10b6a590",
+      "from": "n_e35a3c71",
+      "to": "n_4aa6e85f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_01da3dfb",
+      "from": "n_4aa6e85f",
+      "to": "n_baffe112",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_a08d492e",
+      "from": "n_baffe112",
+      "to": "n_4b5553a9",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_77c8b64f",
+      "from": "n_4b5553a9",
+      "to": "n_63983ced",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7a59dac8",
+      "from": "n_63983ced",
+      "to": "n_53312ac0",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_00345142",
+      "from": "n_53312ac0",
+      "to": "n_108e6c48",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_06cf209a",
+      "from": "n_108e6c48",
+      "to": "n_3382e365",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_01b5c68c",
+      "from": "n_3382e365",
+      "to": "n_5bd2ec40",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_48e08d5d",
+      "from": "n_5bd2ec40",
+      "to": "n_fd6014b4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_48beb1d6",
+      "from": "n_fd6014b4",
+      "to": "n_1360bc2e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_139aa03f",
+      "from": "n_1360bc2e",
+      "to": "n_d3d2446e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c05df5f7",
+      "from": "n_d3d2446e",
+      "to": "n_8049158e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7384d651",
+      "from": "n_8049158e",
+      "to": "n_0bb93311",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_6df871a4",
+      "from": "n_0bb93311",
+      "to": "n_4af1f6e1",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c639028e",
+      "from": "n_4af1f6e1",
+      "to": "n_f006d59a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_cc8dfff6",
+      "from": "n_f006d59a",
+      "to": "n_a0efa28e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_8842f46b",
+      "from": "n_a0efa28e",
+      "to": "n_f602fb42",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_720ebc77",
+      "from": "n_f602fb42",
+      "to": "n_ca269852",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_32848ded",
+      "from": "n_ca269852",
+      "to": "n_b4b005f6",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_99ee11bf",
+      "from": "n_b4b005f6",
+      "to": "n_f268dd50",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ea9210bb",
+      "from": "n_f268dd50",
+      "to": "n_c17ee786",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7d07d86a",
+      "from": "n_c17ee786",
+      "to": "n_26366fc6",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_639c147d",
+      "from": "n_26366fc6",
+      "to": "n_c199512f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1b9155fa",
+      "from": "n_c199512f",
+      "to": "n_0ca99b78",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_09652908",
+      "from": "n_0ca99b78",
+      "to": "n_5221fd01",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_bedc1394",
+      "from": "n_5221fd01",
+      "to": "n_e8edf637",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9b89211e",
+      "from": "n_e8edf637",
+      "to": "n_d8ef78c5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_98da3b4b",
+      "from": "n_d8ef78c5",
+      "to": "n_de7b0ee2",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ca1fb4fc",
+      "from": "n_de7b0ee2",
+      "to": "n_4a3e3d0a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_36caf75f",
+      "from": "n_4a3e3d0a",
+      "to": "n_b499a693",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ba570d55",
+      "from": "n_b499a693",
+      "to": "n_444f355d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ac634a13",
+      "from": "n_444f355d",
+      "to": "n_42406179",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d01abf8c",
+      "from": "n_42406179",
+      "to": "n_2dfe3561",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_6ba75e90",
+      "from": "n_2dfe3561",
+      "to": "n_f85a7e42",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9167dce1",
+      "from": "n_f85a7e42",
+      "to": "n_012dcee1",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_486becd1",
+      "from": "n_012dcee1",
+      "to": "n_8a8569d4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ecd1279b",
+      "from": "n_8a8569d4",
+      "to": "n_9f4b3e5a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1e08ac43",
+      "from": "n_9f4b3e5a",
+      "to": "n_2ca2117f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_edde1f75",
+      "from": "n_2ca2117f",
+      "to": "n_0c6ccdd5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1985ada3",
+      "from": "n_0c6ccdd5",
+      "to": "n_86b485f4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_5f7fa018",
+      "from": "n_86b485f4",
+      "to": "n_1df36a3c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7e18ef61",
+      "from": "n_1df36a3c",
+      "to": "n_49c6c6ac",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e46bd3cd",
+      "from": "n_49c6c6ac",
+      "to": "n_bef41b70",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c312fd65",
+      "from": "n_bef41b70",
+      "to": "n_462f0466",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_51931f07",
+      "from": "n_462f0466",
+      "to": "n_6c63f5e3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_189a0459",
+      "from": "n_6c63f5e3",
+      "to": "n_f59d1a7b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9b378191",
+      "from": "n_f59d1a7b",
+      "to": "n_8e046c16",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b8349c98",
+      "from": "n_8e046c16",
+      "to": "n_69014266",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ffbfced3",
+      "from": "n_69014266",
+      "to": "n_c5d93b8b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_85efcae9",
+      "from": "n_c5d93b8b",
+      "to": "n_8067cac4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_0a646bee",
+      "from": "n_8067cac4",
+      "to": "n_146a0000",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_8383ff89",
+      "from": "n_146a0000",
+      "to": "n_dbc7a35e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_32554c45",
+      "from": "n_dbc7a35e",
+      "to": "n_4eb01376",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fd35e645",
+      "from": "n_4eb01376",
+      "to": "n_9828a26d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ae367fa1",
+      "from": "n_9828a26d",
+      "to": "n_d36ef11c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e4b587ca",
+      "from": "n_d36ef11c",
+      "to": "n_4b8ff75d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_451d3170",
+      "from": "n_4b8ff75d",
+      "to": "n_d74a8421",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_6115646d",
+      "from": "n_d74a8421",
+      "to": "n_afa47334",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_bce292d9",
+      "from": "n_afa47334",
+      "to": "n_35e8fb77",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_550ffda7",
+      "from": "n_35e8fb77",
+      "to": "n_95b1f32d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_a04106a3",
+      "from": "n_95b1f32d",
+      "to": "n_d3d3567a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d4404191",
+      "from": "n_d3d3567a",
+      "to": "n_5fe7ce1d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2a3c9b04",
+      "from": "n_5fe7ce1d",
+      "to": "n_fcb5849b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7b946bf2",
+      "from": "n_fcb5849b",
+      "to": "n_ec6bc6ff",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7399f932",
+      "from": "n_ec6bc6ff",
+      "to": "n_bad6a638",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_acf68dcc",
+      "from": "n_bad6a638",
+      "to": "n_45b90c9b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_5522ce1c",
+      "from": "n_45b90c9b",
+      "to": "n_6d4817cd",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d15c98c2",
+      "from": "n_6d4817cd",
+      "to": "n_5dce4c50",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f4f94900",
+      "from": "n_5dce4c50",
+      "to": "n_3cebfd76",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_0ef2ebd6",
+      "from": "n_3cebfd76",
+      "to": "n_fc54d102",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_59850006",
+      "from": "n_fc54d102",
+      "to": "n_15b52910",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c5d4b0e0",
+      "from": "n_15b52910",
+      "to": "n_492f7c8d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d2e1680e",
+      "from": "n_492f7c8d",
+      "to": "n_99ab0ada",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_3b9eed01",
+      "from": "n_99ab0ada",
+      "to": "n_c80056e2",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_79c8df67",
+      "from": "n_c80056e2",
+      "to": "n_95c6e66a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_55936e8c",
+      "from": "n_95c6e66a",
+      "to": "n_3a28dccf",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1afccb06",
+      "from": "n_3a28dccf",
+      "to": "n_650bc18f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_6074e7f9",
+      "from": "n_650bc18f",
+      "to": "n_882124e2",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_dd61a368",
+      "from": "n_882124e2",
+      "to": "n_ff3278ab",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_5218ea07",
+      "from": "n_ff3278ab",
+      "to": "n_7d3aa5f3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fcb89569",
+      "from": "n_7d3aa5f3",
+      "to": "n_4f1af4d9",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b3462078",
+      "from": "n_4f1af4d9",
+      "to": "n_f6749d40",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ada842b9",
+      "from": "n_f6749d40",
+      "to": "n_aa9c1594",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_38609fb9",
+      "from": "n_aa9c1594",
+      "to": "n_57182261",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b7138a08",
+      "from": "n_57182261",
+      "to": "n_49e18b06",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_cc21f52c",
+      "from": "n_49e18b06",
+      "to": "n_7e3e5158",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ffdf2b3e",
+      "from": "n_7e3e5158",
+      "to": "n_a41a9e6e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_50650fd3",
+      "from": "n_a41a9e6e",
+      "to": "n_1d30c799",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_a54b4b98",
+      "from": "n_1d30c799",
+      "to": "n_2a8da265",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d6584066",
+      "from": "n_2a8da265",
+      "to": "n_cfd2f3b8",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1d9b1534",
+      "from": "n_cfd2f3b8",
+      "to": "n_f601e7d6",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_0b92dc35",
+      "from": "n_f601e7d6",
+      "to": "n_0f174e63",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_35d873b8",
+      "from": "n_0f174e63",
+      "to": "n_50a2e981",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9b94961c",
+      "from": "n_50a2e981",
+      "to": "n_3dc3294d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1a3a7b90",
+      "from": "n_3dc3294d",
+      "to": "n_c2694d31",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ba103733",
+      "from": "n_c2694d31",
+      "to": "n_7dd48519",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f946686c",
+      "from": "n_7dd48519",
+      "to": "n_ba06e251",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b5e090e1",
+      "from": "n_ba06e251",
+      "to": "n_f854e99a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7081de32",
+      "from": "n_bbccd28e",
+      "to": "n_5eed4629",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_82edd0d1",
+      "from": "n_5eed4629",
+      "to": "n_73ea7c02",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d912ac6f",
+      "from": "n_73ea7c02",
+      "to": "n_218bed9f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_05ae1179",
+      "from": "n_218bed9f",
+      "to": "n_ad5f0f70",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_cec05805",
+      "from": "n_ad5f0f70",
+      "to": "n_1cf18309",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_3c2fcbfe",
+      "from": "n_1cf18309",
+      "to": "n_12057604",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fc102a52",
+      "from": "n_12057604",
+      "to": "n_384b4afa",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_73934508",
+      "from": "n_384b4afa",
+      "to": "n_afb251a2",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c67c5488",
+      "from": "n_afb251a2",
+      "to": "n_68ee90f6",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2bab69d0",
+      "from": "n_68ee90f6",
+      "to": "n_ac51a346",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_a7f6a481",
+      "from": "n_ac51a346",
+      "to": "n_07fc1892",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_24da471a",
+      "from": "n_07fc1892",
+      "to": "n_63095e20",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_5d707264",
+      "from": "n_63095e20",
+      "to": "n_504854ce",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2816294e",
+      "from": "n_504854ce",
+      "to": "n_7351aeec",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_848e04d9",
+      "from": "n_7351aeec",
+      "to": "n_7b9e6d37",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f4e317f6",
+      "from": "n_7b9e6d37",
+      "to": "n_33db9993",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ca65ebe6",
+      "from": "n_33db9993",
+      "to": "n_b7825153",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_83597849",
+      "from": "n_b7825153",
+      "to": "n_5cf2362e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_868ab9ec",
+      "from": "n_5cf2362e",
+      "to": "n_b2edbc63",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_61e0166d",
+      "from": "n_b2edbc63",
+      "to": "n_fbeefb1a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fc55505a",
+      "from": "n_fbeefb1a",
+      "to": "n_e2ffc9fd",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_5af48589",
+      "from": "n_e2ffc9fd",
+      "to": "n_55307fe3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1d290ed1",
+      "from": "n_55307fe3",
+      "to": "n_5cbda96b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2cc9959e",
+      "from": "n_5cbda96b",
+      "to": "n_320b7424",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_28057237",
+      "from": "n_320b7424",
+      "to": "n_2ba8c58d",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f580b659",
+      "from": "n_2ba8c58d",
+      "to": "n_6a6c486e",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e01add4b",
+      "from": "n_6a6c486e",
+      "to": "n_8f026c68",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2e8d2567",
+      "from": "n_8f026c68",
+      "to": "n_98f3d0e5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7e957f55",
+      "from": "n_98f3d0e5",
+      "to": "n_30292b75",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_189a4d2f",
+      "from": "n_30292b75",
+      "to": "n_63d2ceea",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_25a9f398",
+      "from": "n_63d2ceea",
+      "to": "n_a228e089",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_a60f6e6f",
+      "from": "n_a228e089",
+      "to": "n_4b85f4d1",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_4c678ede",
+      "from": "n_4b85f4d1",
+      "to": "n_d3148838",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_14188801",
+      "from": "n_d3148838",
+      "to": "n_f3b17393",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9203b571",
+      "from": "n_f3b17393",
+      "to": "n_1569eb81",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1b464e91",
+      "from": "n_1569eb81",
+      "to": "n_d80b41f9",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_8a12fa65",
+      "from": "n_d80b41f9",
+      "to": "n_a5bed0a5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ff766800",
+      "from": "n_a5bed0a5",
+      "to": "n_cf06c19c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_01b5f55d",
+      "from": "n_cf06c19c",
+      "to": "n_aec8defe",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f3548c7b",
+      "from": "n_aec8defe",
+      "to": "n_c61b2dee",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_0fa9b925",
+      "from": "n_c61b2dee",
+      "to": "n_c4b42e50",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_26ef4c1b",
+      "from": "n_c4b42e50",
+      "to": "n_775cbf78",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_522d9a63",
+      "from": "n_775cbf78",
+      "to": "n_5136f589",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b4c5fc30",
+      "from": "n_5136f589",
+      "to": "n_7dad0726",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c14e24fd",
+      "from": "n_7dad0726",
+      "to": "n_dcc2aae8",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_217a1d5b",
+      "from": "n_dcc2aae8",
+      "to": "n_983fe372",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9714560e",
+      "from": "n_983fe372",
+      "to": "n_fa16b4f1",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_645cd6c9",
+      "from": "n_fa16b4f1",
+      "to": "n_6d83e88a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9605e735",
+      "from": "n_6d83e88a",
+      "to": "n_8bc023e8",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_daf68b88",
+      "from": "n_8bc023e8",
+      "to": "n_35b8ef83",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2cfd137b",
+      "from": "n_35b8ef83",
+      "to": "n_8b0ca25a",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_0d8ec1eb",
+      "from": "n_8b0ca25a",
+      "to": "n_7a7aa342",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_659db3a6",
+      "from": "n_7a7aa342",
+      "to": "n_f163614b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2285ec9a",
+      "from": "n_f163614b",
+      "to": "n_14af5b4b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f528754a",
+      "from": "n_14af5b4b",
+      "to": "n_67bed337",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e2b4a4e3",
+      "from": "n_67bed337",
+      "to": "n_c53cbfa7",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1013f254",
+      "from": "n_c53cbfa7",
+      "to": "n_2278df41",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_47aa3ce3",
+      "from": "n_2278df41",
+      "to": "n_9ed6f5c0",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_dee6679a",
+      "from": "n_9ed6f5c0",
+      "to": "n_eb53e30b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c16fc823",
+      "from": "n_eb53e30b",
+      "to": "n_c961e084",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9235da8b",
+      "from": "n_c961e084",
+      "to": "n_471e8670",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e945123e",
+      "from": "n_471e8670",
+      "to": "n_0e11f008",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_064d14c3",
+      "from": "n_0e11f008",
+      "to": "n_ded749f0",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ab1d3d93",
+      "from": "n_ded749f0",
+      "to": "n_77567cdc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_90eb7778",
+      "from": "n_77567cdc",
+      "to": "n_50976aa6",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_6d7324bb",
+      "from": "n_50976aa6",
+      "to": "n_fa0a5ae3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c0bb65fb",
+      "from": "n_fa0a5ae3",
+      "to": "n_a70612b5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1f38223e",
+      "from": "n_a70612b5",
+      "to": "n_a9e03783",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9cd1316f",
+      "from": "n_a9e03783",
+      "to": "n_f8e0fc00",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e10a910a",
+      "from": "n_f8e0fc00",
+      "to": "n_6461703c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7338c2e8",
+      "from": "n_6461703c",
+      "to": "n_e63aec0b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1948bd3d",
+      "from": "n_e63aec0b",
+      "to": "n_a5359fa4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_acd09972",
+      "from": "n_a5359fa4",
+      "to": "n_6fd980ff",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f4d3e286",
+      "from": "n_6fd980ff",
+      "to": "n_542ebcea",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_1caf1041",
+      "from": "n_542ebcea",
+      "to": "n_b7eeaa8c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_343c4156",
+      "from": "n_b7eeaa8c",
+      "to": "n_f8e59f56",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_7447a31c",
+      "from": "n_f8e59f56",
+      "to": "n_c72ae57f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_ae6b51ba",
+      "from": "n_c72ae57f",
+      "to": "n_42229bcc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_03af491b",
+      "from": "n_42229bcc",
+      "to": "n_b8e65455",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_d4ed96e0",
+      "from": "n_b8e65455",
+      "to": "n_16b4bd96",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_262bbfcc",
+      "from": "n_16b4bd96",
+      "to": "n_2fc35bea",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b812821f",
+      "from": "n_2fc35bea",
+      "to": "n_628bc866",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_73b59782",
+      "from": "n_628bc866",
+      "to": "n_f54888a3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c6f9ff53",
+      "from": "n_f54888a3",
+      "to": "n_89dc9a91",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_2a35d058",
+      "from": "n_89dc9a91",
+      "to": "n_d9afc3dc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_e042ab32",
+      "from": "n_d9afc3dc",
+      "to": "n_0c3a24bc",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_9239797b",
+      "from": "n_0c3a24bc",
+      "to": "n_2dc1c5c4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_249e4327",
+      "from": "n_2dc1c5c4",
+      "to": "n_2e6c52ab",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_602cbd9d",
+      "from": "n_2e6c52ab",
+      "to": "n_1a6194ea",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_05823678",
+      "from": "n_1a6194ea",
+      "to": "n_3767aaa7",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_a9c2cd45",
+      "from": "n_3767aaa7",
+      "to": "n_b22d1741",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c32b9807",
+      "from": "n_b22d1741",
+      "to": "n_3ae8b1e5",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c42676c0",
+      "from": "n_3ae8b1e5",
+      "to": "n_9b347250",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_c828d457",
+      "from": "n_9b347250",
+      "to": "n_fff0e890",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_952f0672",
+      "from": "n_fff0e890",
+      "to": "n_c4d8c389",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_df9d6e17",
+      "from": "n_c4d8c389",
+      "to": "n_f98a7d6f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_df1d51d7",
+      "from": "n_f98a7d6f",
+      "to": "n_806bb00c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_09c1541d",
+      "from": "n_806bb00c",
+      "to": "n_b6df4900",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_eed2fffb",
+      "from": "n_b6df4900",
+      "to": "n_3cc21336",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_f35ffe6a",
+      "from": "n_3cc21336",
+      "to": "n_ee51d2a3",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fe87b26a",
+      "from": "n_ee51d2a3",
+      "to": "n_ff965153",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_b0821095",
+      "from": "n_ff965153",
+      "to": "n_d8f4673b",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_93b6d58d",
+      "from": "n_d8f4673b",
+      "to": "n_e91f03d4",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_70de2610",
+      "from": "n_e91f03d4",
+      "to": "n_396ddcbb",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_fbe61c2f",
+      "from": "n_396ddcbb",
+      "to": "n_f006e76c",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_69854571",
+      "from": "n_f006e76c",
+      "to": "n_bf6f412f",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_aaabf141",
+      "from": "n_bf6f412f",
+      "to": "n_754b95a7",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    },
+    {
+      "id": "e_debda16b",
+      "from": "n_754b95a7",
+      "to": "n_2b2bd126",
+      "name": "",
+      "road_class": "walkway",
+      "width_m": 3.0,
+      "weight": 1.0,
+      "bidirectional": true
+    }
+  ],
+  "pois": []
+}

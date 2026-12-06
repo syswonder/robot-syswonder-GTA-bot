@@ -1,0 +1,118 @@
+# GTA street navigation using the Minecraft/Ranger topology and rolling grid.
+manifestVersion: 1
+name: gta-outdoor
+
+env:
+  ROS_DOMAIN_ID: '73'
+  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+  ROBONIX_PROVIDER_BIND_HOST: 127.0.0.1
+  ROBONIX_ADVERTISE_HOST: 127.0.0.1
+  ROBONIX_NAV2_CONTAINER: gta-robonix-nav2-outdoor
+  ROBONIX_NAV2_IMAGE: robonix-nav2:latest
+  ROBONIX_NAV2_FORCE: docker
+  NAV2_DRIVER_PORT: '55390'
+
+system:
+  atlas:
+    listen: 127.0.0.1:55392
+    log: info
+  soma:
+    listen: 127.0.0.1:55391
+    robot_yaml: ../soma.yaml
+    log: info
+
+primitive:
+- name: gta_primitive
+  path: ../gta_primitive
+  config:
+    port: 55900
+    floor_height_m: 31.1058
+    laser_height_m: 0.60
+    scan_topic: /gta/scan
+    points_topic: /gta/lidar/points
+    stale_s: 0.5
+    depth_enabled: true
+    depth_source: gpu
+    camera_forward_m: 0.20
+    camera_height_m: 1.0
+    rtk_enabled: true
+    # GtaRobonix.ini anchor_heading_deg=270 gives an east-aligned odom x-axis.
+    rtk_yaw_offset_deg: 0.0
+
+service:
+- name: local_mapping
+  path: ../services/service-local-mapping-rbnx
+  config:
+    sensor_providers:
+      scan: gta_primitive
+      scan_cloud: gta_primitive
+      odom: gta_primitive
+      depth: gta_primitive
+      intrinsics: gta_primitive
+    # Planar scan owns miss-based clearing; pitched cloud layers add hits only.
+    lidar_fusion_roles: [scan, scan_cloud]
+    map_frame: gta_odom
+    odom_frame: gta_odom
+    base_frame: gta_base_link
+    base_height_m: 0.0
+    allowed_input_frames: [gta_laser, gta_camera_optical_frame]
+    grid_size_m: 28
+    publish_size_m: 24
+    resolution_m: 0.10
+    observation_radius_m: 12.0
+    lidar_min_range_m: 0.2
+    lidar_max_range_m: 12.0
+    lidar_clear_height_tolerance_m: 0.03
+    scan_inf_is_valid: true
+    depth_stride: 1
+    depth_min_range_m: 0.2
+    depth_max_range_m: 12.0
+    decay_seconds: 10.0
+    wall_aversion_radius_m: 0.45
+    use_sim_time: false
+    webui_host: 127.0.0.1
+    webui_port: 8092
+    motion_services_namespace: /gta
+    collision_services_namespace: /gta
+
+- name: navigation
+  path: ../services/service-navigation-rbnx
+  config:
+    params_file: nav2_params.yaml
+    bt_xml_file: navigate_to_pose.xml
+    provider_ids:
+      odom: gta_primitive
+      scan: gta_primitive
+    topic_remap:
+      map: /robonix/local_mapping/occupancy
+    velocity_output_topic: /gta/cmd_vel
+    use_sim_time: false
+    guard_terminal_xy_m: 0.30
+    dynamic_speed:
+      max_linear_speed_mps: 0.50
+      default_percentage: 100
+
+- name: campus_nav
+  path: ../services/service-campus-nav-rbnx
+  config:
+    map_dir: ../../outdoor/maps
+    map_file: gta_neighborhood.json
+    server_port: 0
+    ros_rtk_survey: true
+    sim_interactions_enabled: false
+    use_sim_time: false
+    localization_mode: embedded
+    require_global_lock: true
+    visual_reloc_enabled: false
+    auto_relocalize_on_boot: false
+    odom_frame: gta_odom
+    odom_topic: /gta/odom
+    rtk_fix_topic: /gta/gnss/rtk_fix
+    rtk_status_topic: /gta/gnss/rtk_status
+    local_cost_grid_topic: /robonix/local_mapping/cost_grid
+    cmd_vel_topic: /gta/cmd_vel
+    lookahead_m: 4.0
+    advance_radius_m: 1.5
+    goal_tolerance_m: 0.5
+    webui_host: 127.0.0.1
+    webui_port: 8093

@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Generate the calibrated static map fixture for the built-in GTA scene.
+
+Geometry mirrors Scene._default_room() in bridge/robot_sim.py:
+  8 x 6 m room (x in [-4,4], y in [-3,3]) with a 1.5 x 1.5 m box centered at
+  (0, 0.5). Output: config/gta_map.pgm + config/gta_map.yaml at 0.1 m/cell,
+  trinary, origin (-4, -3).
+"""
+from __future__ import annotations
+
+import argparse
+import pathlib
+
+WIDTH_M = 8.0
+HEIGHT_M = 6.0
+RES = 0.1
+X0 = -4.0
+Y0 = -3.0
+
+BOX_CX, BOX_CY, BOX_HALF = 0.0, 0.5, 0.75
+
+YAML_TEMPLATE = """image: {image}
+mode: trinary
+resolution: {res}
+origin: [{x0}, {y0}, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
+"""
+
+
+def occupied(cx: float, cy: float) -> bool:
+    if abs(abs(cx) - WIDTH_M / 2.0) <= RES / 2.0:
+        return True
+    if abs(abs(cy) - HEIGHT_M / 2.0) <= RES / 2.0:
+        return True
+    if (abs(cx - BOX_CX) <= BOX_HALF + RES / 2.0
+            and abs(cy - BOX_CY) <= BOX_HALF + RES / 2.0):
+        return True
+    return False
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out-dir", default=pathlib.Path(__file__).resolve().parent.parent / "config")
+    args = ap.parse_args()
+    out = pathlib.Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    cols = int(round(WIDTH_M / RES))
+    rows = int(round(HEIGHT_M / RES))
+    data = bytearray()
+    for r in range(rows):  # row 0 is the top of the image = max y
+        y = Y0 + HEIGHT_M - (r + 0.5) * RES
+        for c in range(cols):
+            x = X0 + (c + 0.5) * RES
+            data.append(0 if occupied(x, y) else 254)
+
+    pgm = out / "gta_map.pgm"
+    pgm.write_bytes(f"P5\n{cols} {rows}\n255\n".encode("ascii") + bytes(data))
+    yml = out / "gta_map.yaml"
+    yml.write_text(YAML_TEMPLATE.format(image=pgm.name, res=RES, x0=X0, y0=Y0))
+
+    blocked = sum(1 for b in data if b == 0)
+    print(f"wrote {pgm} ({cols}x{rows} cells, {blocked} occupied) and {yml}")
+
+
+if __name__ == "__main__":
+    main()

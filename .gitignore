@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+logs/
+*.log
+rbnx-boot/
+rbnx-build/
+/plugin/build/
+artifacts/
+services/
+records/
+*.mcap
+*.mp4

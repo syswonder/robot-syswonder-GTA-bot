@@ -1,0 +1,14 @@
+manifestVersion: 1
+
+package:
+  name: robonix.service.gta_static_map
+  version: 0.1.0
+  license: UNLICENSED
+  description: Publishes the calibrated GTA test scene as a static ROS 2 map.
+
+build: bash run.sh build
+start: bash run.sh start
+
+capabilities:
+  - name: robonix/service/map/occupancy_grid
+    transport: ros2

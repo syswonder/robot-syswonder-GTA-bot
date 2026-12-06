@@ -1,0 +1,224 @@
+#!/usr/bin/env bash
+# Headless end-to-end run: simulated GTA backend -> bridge -> gta_primitive ->
+# Atlas -> static map + Nav2 service -> /gta/cmd_vel -> simulated motion.
+#
+#   scripts/gta-e2e build            # build every package in the manifest
+#   scripts/gta-e2e up               # build-less foreground boot (use gta-nav in another shell)
+#   scripts/gta-e2e arm              # enable motion after a fresh simulated session is ready
+#   scripts/gta-e2e run [goal args]  # boot + sim + one navigate, then report and tear down
+#   scripts/gta-e2e down             # stop a stack left running by `up --keep`
+#
+# GTA_ATLAS overrides the atlas endpoint (default 127.0.0.1:55292).
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$REPO"
+
+ATLAS="${GTA_ATLAS:-127.0.0.1:55292}"
+export GTA_ATLAS="$ATLAS"
+export ROBONIX_ATLAS="$ATLAS"
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-72}"
+export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
+export ROBONIX_NAV2_CONTAINER="${ROBONIX_NAV2_CONTAINER:-gta-robonix-nav2}"
+
+BOOT_PID_FILE="$REPO/artifacts/e2e/boot.pid"
+SIM_PID_FILE="$REPO/artifacts/e2e/sim.pid"
+
+lock_runner() {
+    mkdir -p "$REPO/artifacts/e2e"
+    exec 8>"$REPO/artifacts/e2e/.run.lock"
+    if ! flock -n 8; then
+        echo '[e2e] another GTA run is active' >&2
+        return 1
+    fi
+}
+
+usage() {
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+}
+
+build_all() {
+    echo "[e2e] rbnx build -f robonix_manifest.yaml (atlas $ATLAS, domain $ROS_DOMAIN_ID)"
+    rbnx build -f robonix_manifest.yaml --no-update-check
+}
+
+start_sim() {
+    local run_dir="$1"
+    python3 "$REPO/bridge/run_sim.py" \
+        --host 127.0.0.1 --port 55900 --session "gta-e2e-$(date +%s)" \
+        --log "$run_dir/sim_pose.jsonl" >"$run_dir/sim.log" 2>&1 8>&- &
+    echo $! > "$SIM_PID_FILE"
+    echo "[e2e] sim pid $(cat "$SIM_PID_FILE"), pose log $run_dir/sim_pose.jsonl"
+}
+
+start_boot() {
+    local run_dir="$1"
+    mkdir -p "$REPO/artifacts/e2e"
+    rbnx boot -f robonix_manifest.yaml --no-update-check -v >"$run_dir/boot.log" 2>&1 8>&- &
+    echo $! > "$BOOT_PID_FILE"
+    echo "[e2e] boot pid $(cat "$BOOT_PID_FILE"), log $run_dir/boot.log"
+}
+
+stop_all() {
+    if [[ -f "$BOOT_PID_FILE" ]]; then
+        local pid; pid="$(cat "$BOOT_PID_FILE")"
+        if kill -0 "$pid" 2>/dev/null; then
+            kill -INT "$pid" 2>/dev/null || true
+        fi
+        rm -f "$BOOT_PID_FILE"
+    fi
+    rbnx shutdown -f robonix_manifest.yaml >/dev/null 2>&1 || true
+    if [[ -f "$SIM_PID_FILE" ]]; then
+        local pid; pid="$(cat "$SIM_PID_FILE")"
+        kill -TERM "$pid" 2>/dev/null || true
+        rm -f "$SIM_PID_FILE"
+    fi
+    docker stop "$ROBONIX_NAV2_CONTAINER" >/dev/null 2>&1 || true
+}
+
+caps_json() {
+    rbnx caps --server "$ATLAS" --json 2>/dev/null || true
+}
+
+wait_ready() {
+    local deadline=$((SECONDS + ${1:-300}))
+    local last="" boot_pid
+    boot_pid="$(cat "$BOOT_PID_FILE")"
+    while (( SECONDS < deadline )); do
+        if ! kill -0 "$boot_pid" 2>/dev/null; then
+            echo "[e2e] boot process exited; see $2/boot.log" >&2
+            return 1
+        fi
+        last="$(caps_json)"
+        if [[ -n "$last" ]] && python3 -c '
+import json, sys
+try:
+    caps = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+want = {
+    "gta_primitive": {"robonix/primitive/chassis/odom",
+                      "robonix/primitive/lidar/lidar",
+                      "robonix/primitive/chassis/twist_in"},
+    "gta_static_map": {"robonix/service/map/occupancy_grid"},
+    "nav2": {"robonix/service/navigation/navigate"},
+}
+got = {p["provider_id"]: {c["contract_id"] for c in p.get("capabilities", [])}
+       for p in caps if p.get("state") == "ACTIVE"}
+state = {p["provider_id"]: p.get("state") for p in caps}
+for pid, need in want.items():
+    if not need.issubset(got.get(pid, set())):
+        sys.exit(1)
+    if state.get(pid) != "ACTIVE":
+        sys.exit(1)
+' <<<"$last"; then
+            echo "[e2e] all providers ACTIVE on $ATLAS"
+            sleep 2
+            return 0
+        fi
+        sleep 3
+    done
+    echo "[e2e] TIMEOUT waiting for providers; see $2/boot.log" >&2
+    return 1
+}
+
+cmd_arm() (
+    set +u
+    source "$REPO/scripts/ros-env.sh"
+    set -u
+    local result
+    result="$(timeout 12s ros2 service call /gta/arm std_srvs/srv/Trigger '{}')"
+    printf '%s\n' "$result"
+    [[ "$result" == *'success=True'* ]]
+)
+
+report_pose() {
+    local run_dir="$1" gx="$2" gy="$3" gyaw="$4"
+    python3 - "$run_dir/sim_pose.jsonl" "$gx" "$gy" "$gyaw" <<'PY'
+import json, math, sys
+path, gx, gy, gyaw = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
+rows = [json.loads(l) for l in open(path) if l.strip()]
+if not rows:
+    print("pose log empty"); raise SystemExit(1)
+last = rows[-1]
+d = math.hypot(last["x"] - gx, last["y"] - gy)
+print(f"final pose x={last['x']:.3f} y={last['y']:.3f} yaw={last['yaw']:.3f} "
+      f"connected={last['connected']}")
+print(f"goal       x={gx:.3f} y={gy:.3f} yaw={gyaw:.3f}  distance={d:.3f} m")
+raise SystemExit(0 if d <= 0.25 else 1)
+PY
+}
+
+cmd_build() {
+    build_all
+}
+
+cmd_up() {
+    local run_dir="$REPO/artifacts/e2e/live"
+    mkdir -p "$run_dir"
+    start_sim "$run_dir"
+    echo "[e2e] booting in foreground; run scripts/gta-nav in another shell."
+    echo "[e2e]   scripts/gta-e2e arm"
+    echo "[e2e]   GTA_ATLAS=$ATLAS scripts/gta-nav navigate X Y YAW --wait 90"
+    start_boot "$run_dir"
+    wait "$(cat "$BOOT_PID_FILE")"
+}
+
+cmd_run() {
+    local gx=0.0 gy=2.2 gyaw=0.0 wait_s=120 skip_build=0
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --goal) gx="$2"; gy="$3"; gyaw="$4"; shift 4 ;;
+            --wait) wait_s="$2"; shift 2 ;;
+            --skip-build) skip_build=1; shift ;;
+            *) echo "[e2e] unknown arg: $1" >&2; exit 2 ;;
+        esac
+    done
+
+    local run_dir="$REPO/artifacts/e2e/$(date +%Y%m%dT%H%M%S)"
+    mkdir -p "$run_dir"
+    echo "[e2e] run dir $run_dir"
+
+    (( skip_build )) || build_all
+
+    trap stop_all EXIT INT TERM
+    start_sim "$run_dir"
+    start_boot "$run_dir"
+    wait_ready 300 "$run_dir" || { tail -n 80 "$run_dir/boot.log" >&2; exit 1; }
+    cmd_arm | tee "$run_dir/arm.log"
+
+    echo "[e2e] navigate $gx $gy $gyaw (wait ${wait_s}s)"
+    set +e
+    GTA_ATLAS="$ATLAS" bash "$REPO/scripts/gta-nav" navigate "$gx" "$gy" "$gyaw" \
+        --wait "$wait_s" 2>&1 | tee "$run_dir/navigate.log"
+    local nav_rc=${PIPESTATUS[0]}
+    set -e
+
+    sleep 2
+    local pose_rc=0
+    report_pose "$run_dir" "$gx" "$gy" "$gyaw" | tee "$run_dir/report.txt" || pose_rc=$?
+
+    echo "[e2e] gta-nav rc=$nav_rc, goal-check rc=$pose_rc"
+    if (( nav_rc == 0 && pose_rc == 0 )); then
+        echo "[e2e] PASS"
+    else
+        echo "[e2e] FAIL (logs in $run_dir)"
+        exit 1
+    fi
+}
+
+cmd_down() {
+    stop_all
+    echo "[e2e] stopped"
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+    build) cmd_build ;;
+    up) lock_runner; cmd_up ;;
+    arm) cmd_arm ;;
+    run) lock_runner; cmd_run "$@" ;;
+    down) cmd_down ;;
+    *) usage ;;
+esac

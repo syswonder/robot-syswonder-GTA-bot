@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir="$(cd "$(dirname "$0")/.." && pwd)"
+display_number=52
+gta_display=":$display_number"
+screen_width=1280
+screen_height=800
+runtime_dir="${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/gta-robonix"
+xauth_file="$runtime_dir/xvnc-xauth-$display_number"
+render_node="${GTA_RENDER_NODE:-}"
+log_dir="$project_dir/artifacts/offscreen"
+
+offscreen_x11() {
+    env DISPLAY="$gta_display" XAUTHORITY="$xauth_file" "$@"
+}
+
+start_tmux_window() {
+    local name="$1"
+    shift
+    if tmux has-session -t '=robonix' 2>/dev/null; then
+        tmux new-window -d -t 'robonix:' -n "$name" "$@"
+    elif tmux has-session -t '=gta-offscreen' 2>/dev/null; then
+        tmux new-window -d -t 'gta-offscreen:' -n "$name" "$@"
+    else
+        tmux new-session -d -s gta-offscreen -n "$name" "$@"
+    fi
+}
+
+start_display() (
+    mkdir -m 700 -p "$runtime_dir"
+    exec 9>"$runtime_dir/display-$display_number.lock"
+    flock 9
+    if offscreen_x11 xdpyinfo >/dev/null 2>&1; then
+        return
+    fi
+    if [[ -S "/tmp/.X11-unix/X$display_number" ]]; then
+        echo "Display $gta_display is in use and the GTA authority file cannot open it." >&2
+        return 1
+    fi
+    if [[ -z "$render_node" ]]; then
+        for node in /dev/dri/renderD*; do
+            [[ -r "$node" && -w "$node" ]] || continue
+            render_node="$node"
+            # Prefer a secondary GPU on hybrid graphics systems.
+            boot_flag="/sys/class/drm/${node##*/}/device/boot_vga"
+            [[ -r "$boot_flag" && "$(<"$boot_flag")" == 0 ]] && break
+        done
+    fi
+    if ! command -v Xvnc >/dev/null || [[ ! -r "$render_node" || ! -w "$render_node" ]]; then
+        echo "GTA needs Xvnc and an accessible DRM render node ($render_node)." >&2
+        return 1
+    fi
+
+    mkdir -p "$log_dir"
+    (umask 077; touch "$xauth_file"; xauth -f "$xauth_file" add "$gta_display" . "$(mcookie)")
+    start_tmux_window gta-display bash -c '
+        log_file="$1"
+        shift
+        exec "$@" >> "$log_file" 2>&1
+    ' _ "$log_dir/display.log" Xvnc "$gta_display" -auth "$xauth_file" \
+        -geometry "${screen_width}x${screen_height}" -depth 24 -rendernode "$render_node" \
+        -noreset -nolisten tcp -rfbport -1 -rfbunixpath "$runtime_dir/view-$display_number.sock" \
+        -rfbunixmode 0600 -SecurityTypes None 9>&-
+    for _ in $(seq 1 30); do
+        if offscreen_x11 xdpyinfo >/dev/null 2>&1; then
+            return
+        fi
+        sleep 0.25
+    done
+    echo "GTA display $gta_display did not come up. See $log_dir/display.log." >&2
+    return 1
+)
+
+launch_game() {
+    local steam_pid steam_display
+    local -a game_args=(-applaunch 271590 -nobattleye -width "$screen_width" -height "$screen_height")
+    if [[ -r "$HOME/.steam/steam.pid" ]] &&
+        read -r steam_pid < "$HOME/.steam/steam.pid" &&
+        [[ "$steam_pid" =~ ^[0-9]+$ && -r "/proc/$steam_pid/environ" ]] &&
+        [[ "$(cat "/proc/$steam_pid/comm" 2>/dev/null)" == steam ]]; then
+        steam_display="$(tr '\0' '\n' < "/proc/$steam_pid/environ" | sed -n 's/^DISPLAY=//p')"
+        if [[ "$steam_display" != "$gta_display" ]]; then
+            echo 'Steam is already open on another display. Exit Steam normally before launching GTA offscreen.' >&2
+            return 1
+        fi
+        start_display
+        env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET DISPLAY="$gta_display" XAUTHORITY="$xauth_file" \
+            XDG_SESSION_TYPE=x11 steam "${game_args[@]}"
+        return
+    fi
+
+    start_display
+    mkdir -p "$log_dir"
+    start_tmux_window gta-steam bash -c '
+        log_file="$1"
+        shift
+        exec "$@" >> "$log_file" 2>&1
+    ' _ "$log_dir/steam.log" env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET \
+        "DISPLAY=$gta_display" "XAUTHORITY=$xauth_file" XDG_SESSION_TYPE=x11 \
+        steam -silent "${game_args[@]}"
+}
+
+case "${1:-}" in
+    display)
+        start_display
+        printf 'GTA virtual display %s · authority %s\n' "$gta_display" "$xauth_file"
+        ;;
+    launch)
+        launch_game
+        ;;
+    status)
+        offscreen_x11 xwininfo -root -tree | awk '/Grand Theft Auto V|Rockstar|Error|GTA5|Steam/ { print }'
+        ;;
+    *)
+        echo 'Usage: gta-offscreen display|launch|status' >&2
+        exit 2
+        ;;
+esac

@@ -1,0 +1,25 @@
+# Soma body for the GTA player model. Consumed by rbnx boot (system.soma)
+# and by the Nav2 wrapper through robonix/system/soma/footprint.
+urdf:
+  path: ./config/gta_robot.urdf
+  root_link: gta_base_link
+  model_name: gta_robot
+
+robot:
+  id: gta_robot
+  display_name: "GTA V story-mode player (planar approximation)"
+  family: mobile_robot
+  root_part: base
+  dimensions: { length_m: 0.50, width_m: 0.50, height_m: 1.80 }
+  footprint:
+    base_frame: gta_base_link
+    # 0.5 x 0.5 m square, CCW, first point not repeated.
+    points:
+      - [0.25, 0.25]
+      - [-0.25, 0.25]
+      - [-0.25, -0.25]
+      - [0.25, -0.25]
+  components:
+    - id: base
+      type: mobile_base
+      urdf_link: gta_base_link

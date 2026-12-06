@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ "${1:-}" == up || "${1:-}" == down ]]; then
+    manifest="$(python3 "$repo_dir/scripts/outdoor_manifest.py" "$1")"
+fi
+
+case "${1:-}" in
+    up)
+        exec rbnx boot -f "$manifest" --no-update-check -v
+        ;;
+    down)
+        exec rbnx shutdown -f "$manifest"
+        ;;
+    arm|disarm|patrol)
+        source "$repo_dir/scripts/ros-env.sh"
+        export ROS_DOMAIN_ID=73 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+        action="$1"
+        shift
+        if [[ "$action" == patrol ]]; then
+            runtime_dir="${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/gta-robonix"
+            mkdir -p -m 700 "$runtime_dir"
+            exec flock -F -n "$runtime_dir/outdoor-patrol.lock" python3 "$repo_dir/scripts/gta_patrol.py" "$@"
+        fi
+        exec timeout 10s ros2 service call "/gta/$action" std_srvs/srv/Trigger '{}'
+        ;;
+    *)
+        echo 'Usage: scripts/gta-outdoor up|down|arm|disarm|patrol POI [POI ...]' >&2
+        exit 2
+        ;;
+esac

@@ -1,0 +1,35 @@
+# GTA Robonix primitive: game/sim <-> ROS 2 bridge endpoint.
+#
+# Owns the robot-facing contracts Nav2 consumes:
+#   robonix/primitive/chassis/odom      ROS2 topic_out (nav_msgs/Odometry)
+#   robonix/primitive/lidar/lidar       ROS2 topic_out (sensor_msgs/LaserScan)
+#   robonix/primitive/chassis/twist_in  ROS2 topic_in  (geometry_msgs/Twist)
+#   robonix/primitive/camera/depth      ROS2 topic_out (sensor_msgs/Image, optional)
+#   robonix/primitive/camera/intrinsics ROS2 topic_out (sensor_msgs/CameraInfo, optional)
+#
+# The map provider (gta_static_map) owns map -> gta_odom. This package owns
+# gta_odom -> gta_base_link and the static gta_base_link -> gta_laser.
+manifestVersion: 1
+
+package:
+  name: robonix.primitive.gta_primitive
+  version: 0.1.0
+  license: UNLICENSED
+  description: GTA V JSONL bridge to ROS 2 odometry, scan, and cmd_vel.
+
+build: bash run.sh build
+start: bash run.sh start
+
+capabilities:
+  - name: robonix/primitive/chassis/odom
+    transport: ros2
+  - name: robonix/primitive/lidar/lidar
+    transport: ros2
+  - name: robonix/primitive/lidar/lidar3d
+    transport: ros2
+  - name: robonix/primitive/camera/depth
+    transport: ros2
+  - name: robonix/primitive/camera/intrinsics
+    transport: ros2
+  - name: robonix/primitive/chassis/twist_in
+    transport: ros2

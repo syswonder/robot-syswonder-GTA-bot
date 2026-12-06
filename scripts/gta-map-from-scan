@@ -1,0 +1,785 @@
+#!/usr/bin/env python3
+"""Build a Nav2 trinary static map from live GTA scan-check JSON.
+
+Expected input JSON:
+  {"poses": [{"t","x","y","z","yaw","v","w"}, ...],
+   "scans": [{"t","angle_min","angle_increment","range_min","range_max",
+              "ranges": [...]}, ...]}
+
+Only stationary scan segments are used.  Every scan in a segment is projected
+from that segment's median pose in world gta_odom coordinates, so the output
+map is already aligned with gta_odom (keep map_to_odom at [0, 0, 0]).
+
+Mapping rules:
+  * a finite positive range is a hit: endpoint -> occupied, ray interior -> free
+  * "inf" is a completed miss: ray to range_max -> free
+  * 0 (or negative) is invalid: no evidence at all
+  * adjacent valid beams conservatively fill the free sector out to the
+    smaller of the two ranges
+  * adjacent hits are connected as occupied only when both the angular gap and
+    the Cartesian endpoint gap stay within configured bounds
+  * everything else stays unknown (Nav2 "trinary" 205)
+
+The CLI is stdlib-only and never touches ROS, the game, or the deployment.
+"""
+from __future__ import annotations
+
+import argparse
+import bisect
+import json
+import math
+import sys
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Iterable
+
+UNKNOWN = 205
+FREE = 254
+OCCUPIED = 0
+TWO_PI = 2.0 * math.pi
+
+
+class InputError(Exception):
+    pass
+
+
+def wrap_angle(value: float) -> float:
+    return (value + math.pi) % TWO_PI - math.pi
+
+
+def finite(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def optional_float(raw):
+    if raw is None:
+        return None
+    if isinstance(raw, bool):
+        return None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+@dataclass
+class Pose:
+    t: float
+    x: float
+    y: float
+    z: float
+    yaw: float
+    v: float | None
+    w: float | None
+
+
+@dataclass
+class Scan:
+    t: float
+    angle_min: float
+    angle_increment: float
+    range_min: float
+    range_max: float
+    ranges: list
+
+
+@dataclass
+class Segment:
+    scans: list = field(default_factory=list)
+    pose_indices: set = field(default_factory=set)
+    anchor: Pose | None = None
+    start_t: float = 0.0
+    end_t: float = 0.0
+
+
+def load_dataset(path: Path) -> tuple[list[Pose], list[Scan], dict]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise InputError(f"cannot read {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise InputError(f"invalid JSON in {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise InputError("top-level JSON must be an object")
+
+    poses: list[Pose] = []
+    bad_poses = 0
+    for raw in data.get("poses", []):
+        if not isinstance(raw, dict):
+            bad_poses += 1
+            continue
+        try:
+            t, x, y = float(raw["t"]), float(raw["x"]), float(raw["y"])
+            yaw = float(raw["yaw"])
+        except (KeyError, TypeError, ValueError):
+            bad_poses += 1
+            continue
+        z = float(raw.get("z", 0.0))
+        if not all(math.isfinite(v) for v in (t, x, y, z, yaw)):
+            bad_poses += 1
+            continue
+        poses.append(Pose(t, x, y, z, yaw, optional_float(raw.get("v")), optional_float(raw.get("w"))))
+    poses.sort(key=lambda p: p.t)
+    if not poses:
+        raise InputError("no usable poses (need t, x, y, yaw)")
+
+    scans: list[Scan] = []
+    bad_scans = 0
+    for raw in data.get("scans", []):
+        if not isinstance(raw, dict):
+            bad_scans += 1
+            continue
+        ranges = raw.get("ranges")
+        if not isinstance(ranges, list) or not ranges:
+            bad_scans += 1
+            continue
+        try:
+            t = float(raw["t"])
+            angle_min = float(raw["angle_min"])
+            increment = float(raw["angle_increment"])
+            range_min = float(raw["range_min"])
+            range_max = float(raw["range_max"])
+        except (KeyError, TypeError, ValueError):
+            bad_scans += 1
+            continue
+        vals = (t, angle_min, increment, range_min, range_max)
+        if not all(math.isfinite(v) for v in vals):
+            bad_scans += 1
+            continue
+        if increment == 0.0 or range_max <= range_min or range_max <= 0.0:
+            bad_scans += 1
+            continue
+        scans.append(Scan(t, angle_min, increment, range_min, range_max, ranges))
+    scans.sort(key=lambda s: s.t)
+    if not scans:
+        raise InputError("no usable scans (need t, angle_min, angle_increment, range_min, range_max, ranges)")
+
+    meta = {k: data.get(k) for k in ("hz", "valid_beam_counts") if k in data}
+    meta.update({"poses_total": len(poses), "bad_poses": bad_poses, "scans_total": len(scans), "bad_scans": bad_scans})
+    return poses, scans, meta
+
+
+def classify_still(poses: list[Pose], opts) -> list[bool]:
+    times = [p.t for p in poses]
+    still: list[bool] = []
+    for pose in poses:
+        lo = bisect.bisect_left(times, pose.t - opts.still_window)
+        hi = bisect.bisect_right(times, pose.t + opts.still_window)
+        max_drift = 0.0
+        max_yaw_drift = 0.0
+        for other in poses[lo:hi]:
+            max_drift = max(max_drift, math.hypot(other.x - pose.x, other.y - pose.y))
+            max_yaw_drift = max(max_yaw_drift, abs(wrap_angle(other.yaw - pose.yaw)))
+        drift_ok = max_drift <= opts.max_drift and max_yaw_drift <= opts.max_yaw_drift
+        twist_ok = True
+        if not opts.ignore_twist:
+            if pose.v is not None:
+                twist_ok = twist_ok and abs(pose.v) <= opts.max_speed
+            if pose.w is not None:
+                twist_ok = twist_ok and abs(pose.w) <= opts.max_yaw_rate
+        still.append(drift_ok and twist_ok)
+    return still
+
+
+def nearest_pose_index(pose_times: list[float], t: float) -> tuple[int, float]:
+    idx = bisect.bisect_left(pose_times, t)
+    candidates = [i for i in (idx - 1, idx) if 0 <= i < len(pose_times)]
+    best = min(candidates, key=lambda i: abs(pose_times[i] - t))
+    return best, abs(pose_times[best] - t)
+
+
+def median(values: Iterable[float]) -> float:
+    ordered = sorted(values)
+    n = len(ordered)
+    if n == 0:
+        raise ValueError("median of empty sequence")
+    mid = n // 2
+    return ordered[mid] if n % 2 else 0.5 * (ordered[mid - 1] + ordered[mid])
+
+
+def select_segments(poses: list[Pose], scans: list[Scan], opts) -> tuple[list[Segment], dict]:
+    still = classify_still(poses, opts)
+    pose_times = [p.t for p in poses]
+    accepted: list[tuple[Scan, int]] = []
+    stats = {"scans_total": len(scans), "no_pose": 0, "moving": 0, "accepted": 0}
+
+    for scan in scans:
+        idx, dt = nearest_pose_index(pose_times, scan.t)
+        if dt > opts.pose_max_dt:
+            stats["no_pose"] += 1
+            continue
+        if not still[idx]:
+            stats["moving"] += 1
+            continue
+        accepted.append((scan, idx))
+    stats["accepted"] = len(accepted)
+
+    raw_segments: list[Segment] = []
+    current: Segment | None = None
+    last_t: float | None = None
+    for scan, idx in accepted:
+        if current is None or last_t is None or scan.t - last_t > opts.max_frame_gap:
+            current = Segment()
+            raw_segments.append(current)
+        current.scans.append(scan)
+        current.pose_indices.add(idx)
+        last_t = scan.t
+    stats["segments_raw"] = len(raw_segments)
+
+    segments: list[Segment] = []
+    stats["short_segments"] = 0
+    for segment in raw_segments:
+        if len(segment.scans) < opts.min_scans:
+            stats["short_segments"] += 1
+            continue
+        selected = [poses[i] for i in segment.pose_indices]
+        x = median(p.x for p in selected)
+        y = median(p.y for p in selected)
+        z = median(p.z for p in selected)
+        yaw = math.atan2(sum(math.sin(p.yaw) for p in selected), sum(math.cos(p.yaw) for p in selected))
+        segment.anchor = Pose(0.0, x, y, z, yaw, 0.0, 0.0)
+        segment.start_t = segment.scans[0].t
+        segment.end_t = segment.scans[-1].t
+        segments.append(segment)
+    stats["segments_used"] = len(segments)
+    stats["scans_used"] = sum(len(s.scans) for s in segments)
+    stats["still_poses"] = sum(1 for value in still if value)
+    if not segments:
+        raise InputError(
+            "no stationary scan segment found; relax --max-drift/--max-speed/--still-window "
+            "or lower --min-scans"
+        )
+    return segments, stats
+
+
+def parse_range(raw, scan: Scan, stats: dict):
+    """Return ('hit'|'miss'|'invalid', distance)."""
+    if isinstance(raw, str):
+        text = raw.strip().lower()
+        if text in ("inf", "+inf", "infinity", "+infinity"):
+            stats["misses"] += 1
+            return "miss", scan.range_max
+        if text in ("nan", "-inf", "-infinity"):
+            stats["invalid"] += 1
+            return "invalid", None
+        try:
+            value = float(text)
+        except ValueError:
+            stats["invalid"] += 1
+            return "invalid", None
+    elif finite(raw):
+        value = float(raw)
+    else:
+        stats["invalid"] += 1
+        return "invalid", None
+
+    if not math.isfinite(value):
+        if math.isinf(value) and value > 0:
+            stats["misses"] += 1
+            return "miss", scan.range_max
+        stats["invalid"] += 1
+        return "invalid", None
+    if value <= 0.0:
+        stats["invalid_zero"] += 1
+        return "invalid", None
+    if value > scan.range_max:
+        stats["invalid_above_max"] += 1
+        return "invalid", None
+    stats["hits"] += 1
+    if value < scan.range_min:
+        stats["hits_below_min"] += 1
+    return "hit", value
+
+
+class Grid:
+    def __init__(self, resolution: float):
+        self.resolution = resolution
+        self.cells: dict[tuple[int, int], int] = {}
+        self.occupied = 0
+        self.free = 0
+
+    def cell(self, x: float, y: float) -> tuple[int, int]:
+        return math.floor(x / self.resolution), math.floor(y / self.resolution)
+
+    def mark_free(self, x: float, y: float) -> None:
+        key = self.cell(x, y)
+        if self.cells.get(key) != OCCUPIED:
+            self.cells[key] = FREE
+
+    def mark_occupied(self, x: float, y: float) -> None:
+        key = self.cell(x, y)
+        if self.cells.get(key) != OCCUPIED:
+            self.occupied += 1
+        self.cells[key] = OCCUPIED
+
+    def finalize(self):
+        self.free = sum(1 for v in self.cells.values() if v == FREE)
+        self.occupied = sum(1 for v in self.cells.values() if v == OCCUPIED)
+
+
+def carve_ray(grid: Grid, sx: float, sy: float, angle: float, length: float, margin: float) -> None:
+    end = length - margin
+    if end <= 0.0:
+        return
+    steps = max(1, int(math.ceil(end / (grid.resolution * 0.5))))
+    dx, dy = math.cos(angle), math.sin(angle)
+    for k in range(steps + 1):
+        d = end * k / steps
+        grid.mark_free(sx + dx * d, sy + dy * d)
+
+
+def fill_sector(grid: Grid, sx: float, sy: float, a_from: float, a_to: float,
+                radius: float, resolution: float) -> None:
+    if radius <= 0.0:
+        return
+    delta = a_to - a_from
+    angular_steps = max(1, int(math.ceil(abs(delta) / max(0.01, abs(delta) / 8.0))))
+    radial_step = resolution * 0.5
+    radial_steps = max(1, int(math.ceil(radius / radial_step)))
+    for ai in range(angular_steps + 1):
+        angle = a_from + delta * ai / angular_steps
+        dx, dy = math.cos(angle), math.sin(angle)
+        for ri in range(radial_steps + 1):
+            r = radius * ri / radial_steps
+            grid.mark_free(sx + dx * r, sy + dy * r)
+
+
+def connect_hits(grid: Grid, ax: float, ay: float, bx: float, by: float) -> None:
+    distance = math.hypot(bx - ax, by - ay)
+    steps = max(1, int(math.ceil(distance / (grid.resolution * 0.5))))
+    for k in range(steps + 1):
+        f = k / steps
+        grid.mark_occupied(ax + (bx - ax) * f, ay + (by - ay) * f)
+
+
+def sensor_origin(anchor: Pose, opts) -> tuple[float, float, float]:
+    cos_y, sin_y = math.cos(anchor.yaw), math.sin(anchor.yaw)
+    sx = anchor.x + cos_y * opts.laser_x - sin_y * opts.laser_y
+    sy = anchor.y + sin_y * opts.laser_x + cos_y * opts.laser_y
+    return sx, sy, anchor.yaw + opts.laser_yaw
+
+
+def segment_beam_pairs(count: int, increment: float) -> list[tuple[int, int]]:
+    pairs = [(i, i + 1) for i in range(count - 1)]
+    span = abs(increment) * (count - 1)
+    if abs(span - TWO_PI) <= 1.5 * abs(increment) + 1e-6:
+        pairs.append((count - 1, 0))
+    return pairs
+
+
+def process_scan(grid: Grid, scan: Scan, anchor: Pose, opts, stats: dict) -> None:
+    sx, sy, base_yaw = sensor_origin(anchor, opts)
+    count = len(scan.ranges)
+    beams = []
+    for i, raw in enumerate(scan.ranges):
+        status, distance = parse_range(raw, scan, stats)
+        if status == "invalid":
+            beams.append({"status": status})
+            continue
+        angle = base_yaw + scan.angle_min + i * scan.angle_increment
+        dx, dy = math.cos(angle), math.sin(angle)
+        ex, ey = sx + dx * distance, sy + dy * distance
+        beams.append({"status": status, "angle": angle, "distance": distance, "x": ex, "y": ey})
+        if status == "hit":
+            carve_ray(grid, sx, sy, angle, distance, opts.free_margin)
+            grid.mark_occupied(ex, ey)
+        else:
+            carve_ray(grid, sx, sy, angle, scan.range_max, 0.0)
+
+    for ia, ib in segment_beam_pairs(count, scan.angle_increment):
+        a, b = beams[ia], beams[ib]
+        if a["status"] == "invalid" or b["status"] == "invalid":
+            continue
+        delta = wrap_angle(b["angle"] - a["angle"])
+        if not opts.no_sector_fill and abs(delta) <= opts.sector_max_angle:
+            radius = min(a["distance"], b["distance"]) - opts.sector_margin
+            if radius > 0.0:
+                fill_sector(grid, sx, sy, a["angle"], a["angle"] + delta,
+                            radius, grid.resolution)
+                stats["sector_fills"] += 1
+        if (not opts.no_hit_connect and a["status"] == "hit" and b["status"] == "hit"
+                and abs(delta) <= opts.connect_max_angle):
+            gap = math.hypot(b["x"] - a["x"], b["y"] - a["y"])
+            if gap <= opts.connect_max_gap:
+                connect_hits(grid, a["x"], a["y"], b["x"], b["y"])
+                stats["hit_connections"] += 1
+
+
+def build_map(segments: list[Segment], opts) -> tuple[Grid, dict, dict]:
+    grid = Grid(opts.resolution)
+    stats = {
+        "hits": 0, "misses": 0, "invalid": 0, "invalid_zero": 0,
+        "invalid_above_max": 0, "hits_below_min": 0,
+        "sector_fills": 0, "hit_connections": 0,
+    }
+    for segment in segments:
+        assert segment.anchor is not None
+        for scan in segment.scans:
+            process_scan(grid, scan, segment.anchor, opts, stats)
+    if not grid.cells:
+        raise InputError("stationary scans produced no usable evidence")
+
+    pad = int(math.ceil(opts.padding_radius / opts.resolution)) if opts.padding_radius > 0 else 0
+    xs = [key[0] for key in grid.cells]
+    ys = [key[1] for key in grid.cells]
+    min_ix, max_ix = min(xs), max(xs)
+    min_iy, max_iy = min(ys), max(ys)
+    origin_x = round((min_ix - pad) * opts.resolution, 6) + 0.0
+    origin_y = round((min_iy - pad) * opts.resolution, 6) + 0.0
+    width = max_ix - min_ix + 1 + 2 * pad
+    height = max_iy - min_iy + 1 + 2 * pad
+
+    image = bytearray([UNKNOWN]) * (width * height)
+    for (ix, iy), value in grid.cells.items():
+        col = ix - (min_ix - pad)
+        row = (max_iy + pad) - iy
+        image[row * width + col] = value
+    grid.finalize()
+
+    bounds = {
+        "origin": [origin_x, origin_y, 0.0],
+        "width": width,
+        "height": height,
+        "extent_m": [round(width * opts.resolution, 6), round(height * opts.resolution, 6)],
+        "max_x": round(origin_x + width * opts.resolution, 6),
+        "max_y": round(origin_y + height * opts.resolution, 6),
+    }
+    unknown = width * height - grid.occupied - grid.free
+    counts = {"occupied": grid.occupied, "free": grid.free, "unknown": unknown, "total": width * height}
+    return grid, {"image": bytes(image), **bounds, "counts": counts}, stats
+
+
+def write_outputs(out_dir: Path, stem: str, image_result: dict, segments: list[Segment],
+                  selection_stats: dict, beam_stats: dict, source: Path, meta_in: dict,
+                  opts) -> dict:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pgm_path = out_dir / f"{stem}.pgm"
+    yaml_path = out_dir / f"{stem}.yaml"
+    meta_path = out_dir / f"{stem}.meta.json"
+
+    width, height = image_result["width"], image_result["height"]
+    pgm_path.write_bytes(f"P5\n{width} {height}\n255\n".encode("ascii") + image_result["image"])
+    origin_x, origin_y, _ = image_result["origin"]
+    yaml_path.write_text(
+        f"image: {pgm_path.name}\n"
+        "mode: trinary\n"
+        f"resolution: {opts.resolution}\n"
+        f"origin: [{origin_x}, {origin_y}, 0.0]\n"
+        "negate: 0\n"
+        "occupied_thresh: 0.65\n"
+        "free_thresh: 0.196\n",
+        encoding="utf-8",
+    )
+
+    first = segments[0]
+    assert first.anchor is not None
+    initial_pose = {
+        "frame_id": "map",
+        "x": round(first.anchor.x, 6) + 0.0,
+        "y": round(first.anchor.y, 6) + 0.0,
+        "z": 0.0,
+        "yaw": round(first.anchor.yaw, 6) + 0.0,
+    }
+    segment_info = []
+    for segment in segments:
+        assert segment.anchor is not None
+        segment_info.append({
+            "start_t": round(segment.start_t, 3),
+            "end_t": round(segment.end_t, 3),
+            "scans": len(segment.scans),
+            "anchor": [round(segment.anchor.x, 4), round(segment.anchor.y, 4), round(segment.anchor.yaw, 4)],
+        })
+    summary = {
+        "source": str(source),
+        "frame": "gta_odom",
+        "map_frame": "map",
+        "map_to_odom": [0.0, 0.0, 0.0],
+        "resolution": opts.resolution,
+        "origin": image_result["origin"],
+        "width": width,
+        "height": height,
+        "extent_m": image_result["extent_m"],
+        "max_x": image_result["max_x"],
+        "max_y": image_result["max_y"],
+        "initial_pose": initial_pose,
+        "segments": segment_info,
+        "selection": selection_stats,
+        "beams": beam_stats,
+        "cells": image_result["counts"],
+        "input_meta": meta_in,
+        "outputs": {"image": str(pgm_path), "yaml": str(yaml_path), "meta": str(meta_path)},
+        "options": {
+            "padding_radius": opts.padding_radius,
+            "free_margin": opts.free_margin,
+            "sector_margin": opts.sector_margin,
+            "sector_max_angle": opts.sector_max_angle,
+            "connect_max_gap": opts.connect_max_gap,
+            "connect_max_angle": opts.connect_max_angle,
+            "still_window": opts.still_window,
+            "max_drift": opts.max_drift,
+            "max_yaw_drift": opts.max_yaw_drift,
+            "max_speed": opts.max_speed,
+            "max_yaw_rate": opts.max_yaw_rate,
+            "laser_offset": [opts.laser_x, opts.laser_y, opts.laser_yaw],
+            "sector_fill": not opts.no_sector_fill,
+            "hit_connect": not opts.no_hit_connect,
+        },
+    }
+    meta_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
+# --------------------------------------------------------------------------
+# Built-in minimal example: a 3-sided 4 m room observed from two stationary
+# poses.  Beams to the open side are completed misses ("inf"); one beam per
+# scan is invalid (0); moving scans must be rejected.
+# --------------------------------------------------------------------------
+
+ROOM_HALF = 2.0
+ROOM_RANGE_MAX = 3.0
+ROOM_RANGE_MIN = 0.2
+
+
+def room_scan(x: float, y: float, yaw: float, bins: int = 48, invalid_beam: int = 10):
+    angle_min = -math.pi
+    increment = TWO_PI / bins
+    ranges = []
+    for i in range(bins):
+        if i == invalid_beam:
+            ranges.append(0)
+            continue
+        angle = yaw + angle_min + i * increment
+        dx, dy = math.cos(angle), math.sin(angle)
+        best = None
+        if dx > 1e-9:
+            t = (ROOM_HALF - x) / dx
+            yy = y + t * dy
+            if t > 0 and -ROOM_HALF - 1e-6 <= yy <= ROOM_HALF + 1e-6:
+                best = t if best is None else min(best, t)
+        if dy > 1e-9:
+            t = (ROOM_HALF - y) / dy
+            xx = x + t * dx
+            if t > 0 and -ROOM_HALF - 1e-6 <= xx <= ROOM_HALF + 1e-6:
+                best = t if best is None else min(best, t)
+        if dy < -1e-9:
+            t = (-ROOM_HALF - y) / dy
+            xx = x + t * dx
+            if t > 0 and -ROOM_HALF - 1e-6 <= xx <= ROOM_HALF + 1e-6:
+                best = t if best is None else min(best, t)
+        if best is not None and ROOM_RANGE_MIN <= best <= ROOM_RANGE_MAX:
+            ranges.append(round(best, 6))
+        else:
+            ranges.append("inf")
+    return {
+        "t": 0.0,
+        "angle_min": angle_min,
+        "angle_increment": increment,
+        "range_min": ROOM_RANGE_MIN,
+        "range_max": ROOM_RANGE_MAX,
+        "ranges": ranges,
+    }
+
+
+def make_selftest_fixture() -> dict:
+    poses = []
+    scans = []
+
+    def add_pose(t, x, y, yaw, v, w):
+        poses.append({"t": round(t, 3), "x": round(x, 4), "y": round(y, 4), "z": 0.0,
+                      "yaw": round(yaw, 6), "v": round(v, 4), "w": round(w, 4)})
+
+    for k in range(11):
+        t = 0.1 * k
+        x = -1.0 + 2.0 * t
+        add_pose(t, x, 0.0, 0.0, 1.0, 0.0)
+    for k in range(31):
+        add_pose(1.0 + 0.05 * k, 0.0, 0.0, 0.0, 0.0, 0.0)
+    for k in range(13):
+        f = k / 12.0
+        add_pose(2.6 + 0.05 * k, 0.5 * f, 0.5 * f, 0.5 * math.pi * f, 0.833, 0.65)
+    for k in range(29):
+        add_pose(3.6 + 0.05 * k, 0.5, 0.5, 0.5 * math.pi, 0.0, 0.0)
+
+    for i, t in enumerate([1.6 + 0.1 * k for k in range(10)]):
+        scan = room_scan(0.0, 0.0, 0.0)
+        scan["t"] = round(t, 3)
+        scans.append(scan)
+    for t in [0.2, 0.3, 0.4, 2.7, 2.8, 2.9]:
+        x = -1.0 + 2.0 * t
+        if t > 2.0:
+            f = (t - 2.6) / 0.6
+            x, y = 0.5 * f, 0.5 * f
+        else:
+            y = 0.0
+        scan = room_scan(x, y, 0.5 * math.pi * min(1.0, max(0.0, (t - 2.6) / 0.6)) if t > 2.0 else 0.0)
+        scan["t"] = round(t, 3)
+        scans.append(scan)
+    for t in [3.9 + 0.1 * k for k in range(11)]:
+        scan = room_scan(0.5, 0.5, 0.5 * math.pi)
+        scan["t"] = round(t, 3)
+        scans.append(scan)
+
+    poses.sort(key=lambda p: p["t"])
+    scans.sort(key=lambda s: s["t"])
+    return {"hz": 10.0, "poses": poses, "scans": scans}
+
+
+def pgm_cell(image: bytes, width: int, height: int, origin: list[float], resolution: float,
+             x: float, y: float) -> int:
+    col = math.floor((x - origin[0]) / resolution)
+    row = height - 1 - math.floor((y - origin[1]) / resolution)
+    if not (0 <= col < width and 0 <= row < height):
+        raise AssertionError(f"({x},{y}) outside map")
+    return image[row * width + col]
+
+
+def run_selftest(out_dir: Path | None) -> int:
+    if out_dir is None:
+        out_dir = Path("artifacts") / f"map-from-scan-example"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    source = out_dir / "selftest.input.json"
+    source.write_text(json.dumps(make_selftest_fixture(), indent=2) + "\n", encoding="utf-8")
+
+    argv = [str(source), "--out-dir", str(out_dir), "--stem", "selftest_map",
+            "--padding-radius", "0.5", "--resolution", "0.05"]
+    opts = parse_args(argv)
+    poses, scans, meta = load_dataset(Path(opts.source))
+    segments, sel = select_segments(poses, scans, opts)
+    _, image_result, beams = build_map(segments, opts)
+    summary = write_outputs(out_dir, opts.stem, image_result, segments, sel, beams,
+                            Path(opts.source), meta, opts)
+
+    assert len(segments) == 2, f"expected 2 stationary segments, got {len(segments)}"
+    assert abs(summary["initial_pose"]["x"]) < 1e-6
+    assert abs(summary["initial_pose"]["y"]) < 1e-6
+    assert abs(summary["initial_pose"]["yaw"]) < 1e-6
+    assert sel["moving"] >= 4, f"moving scans not rejected: {sel}"
+    assert beams["misses"] > 0 and beams["invalid_zero"] > 0
+
+    image = image_result["image"]
+    width, height = image_result["width"], image_result["height"]
+    origin, res = image_result["origin"], opts.resolution
+    checks = {
+        "wall_hit_occupied": (2.0, 0.0, OCCUPIED),
+        "interior_free": (1.0, 0.0, FREE),
+        "behind_wall_unknown": (2.4, 0.0, UNKNOWN),
+        "open_side_free": (-2.5, 0.0, FREE),
+        "beyond_range_unknown": (-3.2, 0.0, UNKNOWN),
+    }
+    for name, (x, y, expected) in checks.items():
+        actual = pgm_cell(image, width, height, origin, res, x, y)
+        assert actual == expected, f"{name}: ({x},{y}) expected {expected}, got {actual}"
+    assert summary["cells"]["occupied"] > 0 and summary["cells"]["free"] > 0
+    assert summary["cells"]["unknown"] > 0
+
+    print("SELFTEST PASS")
+    print(json.dumps({
+        "source": str(source),
+        "map_yaml": summary["outputs"]["yaml"],
+        "map_pgm": summary["outputs"]["image"],
+        "meta": summary["outputs"]["meta"],
+        "segments": len(segments),
+        "scans_used": sel["scans_used"],
+        "moving_scans_rejected": sel["moving"],
+        "initial_pose": summary["initial_pose"],
+        "origin": summary["origin"],
+        "extent_m": summary["extent_m"],
+        "cells": summary["cells"],
+        "checks": {name: "ok" for name in checks},
+    }, indent=2))
+    return 0
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Generate a Nav2 trinary map from stationary GTA scan-check JSON.")
+    parser.add_argument("source", nargs="?", help="scan-check JSON output")
+    parser.add_argument("--out-dir", type=Path, default=None,
+                        help="output directory (default: artifacts/map-from-scan-<UTC>)")
+    parser.add_argument("--stem", default="gta_map", help="output basename (default: gta_map)")
+    parser.add_argument("--resolution", type=float, default=0.05, help="m/cell (default: 0.05)")
+    parser.add_argument("--padding-radius", type=float, default=1.0,
+                        help="unknown border around evidence, metres (default: 1.0)")
+    parser.add_argument("--free-margin", type=float, default=None,
+                        help="keep free space this far from hit endpoints (default: resolution)")
+    parser.add_argument("--sector-margin", type=float, default=None,
+                        help="sector fill stops this far short of the shorter range (default: resolution)")
+    parser.add_argument("--sector-max-angle", type=float, default=0.25,
+                        help="max adjacent-beam angular gap for sector fill, rad (default: 0.25)")
+    parser.add_argument("--connect-max-gap", type=float, default=0.6,
+                        help="max endpoint distance to connect adjacent hits, metres (default: 0.6)")
+    parser.add_argument("--connect-max-angle", type=float, default=0.25,
+                        help="max adjacent-beam angular gap for hit connection, rad (default: 0.25)")
+    parser.add_argument("--no-sector-fill", action="store_true")
+    parser.add_argument("--no-hit-connect", action="store_true")
+    parser.add_argument("--still-window", type=float, default=0.5,
+                        help="pose drift window for stationarity, seconds (default: 0.5)")
+    parser.add_argument("--max-drift", type=float, default=0.10,
+                        help="max position drift inside the window, metres (default: 0.10)")
+    parser.add_argument("--max-yaw-drift", type=float, default=0.10,
+                        help="max yaw drift inside the window, rad (default: 0.10)")
+    parser.add_argument("--max-speed", type=float, default=0.08,
+                        help="max |v| for stationarity, m/s (default: 0.08)")
+    parser.add_argument("--max-yaw-rate", type=float, default=0.15,
+                        help="max |w| for stationarity, rad/s (default: 0.15)")
+    parser.add_argument("--ignore-twist", action="store_true",
+                        help="classify stationarity from pose drift only")
+    parser.add_argument("--pose-max-dt", type=float, default=0.25,
+                        help="max scan-to-pose time offset, seconds (default: 0.25)")
+    parser.add_argument("--max-frame-gap", type=float, default=1.0,
+                        help="max gap inside one stationary segment, seconds (default: 1.0)")
+    parser.add_argument("--min-scans", type=int, default=3,
+                        help="minimum scans per stationary segment (default: 3)")
+    parser.add_argument("--laser-x", type=float, default=0.0)
+    parser.add_argument("--laser-y", type=float, default=0.0)
+    parser.add_argument("--laser-yaw", type=float, default=0.0)
+    parser.add_argument("--selftest", action="store_true",
+                        help="run the built-in synthetic example instead of reading a source file")
+    opts = parser.parse_args(argv)
+
+    if not opts.selftest and not opts.source:
+        parser.error("source JSON is required unless --selftest is used")
+    if opts.resolution <= 0 or not math.isfinite(opts.resolution):
+        parser.error("--resolution must be finite and positive")
+    for name in ("padding_radius", "still_window", "max_drift", "max_yaw_drift",
+                 "max_speed", "max_yaw_rate", "pose_max_dt", "max_frame_gap",
+                 "sector_max_angle", "connect_max_gap", "connect_max_angle"):
+        value = getattr(opts, name)
+        if value < 0 or not math.isfinite(value):
+            parser.error(f"--{name.replace('_', '-')} must be finite and non-negative")
+    if opts.min_scans < 1:
+        parser.error("--min-scans must be >= 1")
+    opts.free_margin = opts.resolution if opts.free_margin is None else opts.free_margin
+    opts.sector_margin = opts.resolution if opts.sector_margin is None else opts.sector_margin
+    for name in ("free_margin", "sector_margin"):
+        if getattr(opts, name) < 0 or not math.isfinite(getattr(opts, name)):
+            parser.error(f"--{name.replace('_', '-')} must be finite and non-negative")
+    if opts.out_dir is None:
+        opts.out_dir = (Path("artifacts") / "map-from-scan-example" if opts.selftest
+                        else Path("artifacts") / time.strftime("map-from-scan-%Y%m%dT%H%M%S"))
+    return opts
+
+
+def main(argv=None) -> int:
+    opts = parse_args(argv)
+    try:
+        if opts.selftest:
+            return run_selftest(opts.out_dir)
+        source = Path(opts.source)
+        poses, scans, meta = load_dataset(source)
+        segments, selection = select_segments(poses, scans, opts)
+        _, image_result, beams = build_map(segments, opts)
+        summary = write_outputs(opts.out_dir, opts.stem, image_result, segments, selection,
+                                beams, source, meta, opts)
+    except InputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Roll back a stage produced by scripts/gta-stage.
+
+Restores original files from backups, or moves files we added into a
+quarantine directory (nothing is deleted). Verifies the currently installed
+hash matches the manifest before touching a file, unless --force is given.
+
+Default is DRY RUN; pass --apply to act. Refuses while GTA5.exe is running.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def sha256(path):
+    if not os.path.isfile(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for c in iter(lambda: f.read(1 << 20), b""):
+            h.update(c)
+    return h.hexdigest()
+
+
+def game_running():
+    r = subprocess.run(["pgrep", "-x", r"GTA5\.exe"], capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
+def latest_manifest():
+    paths = sorted(glob.glob(os.path.join(REPO, "artifacts/stage/*/manifest.json")))
+    return paths[-1] if paths else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--manifest", default=None)
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+
+    mpath = args.manifest or latest_manifest()
+    if not mpath or not os.path.isfile(mpath):
+        raise SystemExit("no stage manifest found; pass --manifest PATH")
+    manifest = json.load(open(mpath))
+    print(f"manifest: {mpath}  ({manifest.get('when')})")
+    print(f"mode    : {'APPLY' if args.apply else 'DRY-RUN'}")
+
+    if args.apply and game_running():
+        raise SystemExit("refusing: GTA5.exe is running. Exit the game first.")
+
+    quarantine = os.path.join(REPO, "artifacts/rollback", time.strftime("%Y%m%dT%H%M%S"))
+    actions = []
+    for e in manifest["entries"]:
+        dst = e["dst"]
+        cur = sha256(dst)
+        installed = e.get("installed_sha256")
+        drift = cur != installed
+        actions.append((e, cur, drift))
+
+    incomplete = False
+    for e, cur, drift in actions:
+        orig = e.get("original_sha256")
+        if cur == orig:
+            continue
+        if drift and not args.force:
+            print(f"  SKIP {e['name']}: current hash {str(cur)[:12]} != staged {str(e.get('installed_sha256'))[:12]} (use --force)")
+            incomplete = True
+            continue
+        if orig is None:
+            print(f"  remove {e['name']} -> quarantine")
+            if args.apply:
+                os.makedirs(quarantine, exist_ok=True)
+                if os.path.exists(e["dst"]):
+                    shutil.move(e["dst"], os.path.join(quarantine, e["name"]))
+        else:
+            print(f"  restore {e['name']} <- {os.path.basename(e.get('backup',''))}")
+            if args.apply:
+                bak = e["backup"]
+                if sha256(bak) != orig:
+                    print(f"    ERROR: missing or changed backup {bak}")
+                    incomplete = True
+                    continue
+                tmp = e["dst"] + ".gta-rollback.tmp"
+                shutil.copy2(bak, tmp)
+                os.replace(tmp, e["dst"])
+                if sha256(e["dst"]) != orig:
+                    print(f"    ERROR: restored hash != original for {e['name']}")
+                    incomplete = True
+
+    print("launch option: remove/restore WINEDLLOVERRIDES edits in Steam game properties if you added them.")
+    if not args.apply:
+        print("[dry-run] no changes. Re-run with --apply.")
+    else:
+        print(("rollback incomplete" if incomplete else "rollback complete")
+              + (f"; quarantined additions in {quarantine}" if os.path.isdir(quarantine) else ""))
+    return int(incomplete)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

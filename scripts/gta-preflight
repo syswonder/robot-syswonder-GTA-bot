@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""GTA V Legacy × Robonix preflight.
+
+Read-only probe. Never launches the game, never writes into the game dir.
+Emits a human report and JSON to $OUT_DIR (default artifacts/<RUN_ID>/).
+
+Env:
+  GAME_DIR   game installation (auto-detected from Steam by default)
+  APPID      default 271590
+  RUN_ID     default UTC-ish local timestamp
+  OUT_DIR    default <repo>/artifacts/<RUN_ID>
+  BRIDGE_PORT default 55900
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+from gta_paths import game_dir, steam_apps
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME_DIR = str(game_dir())
+APPID = os.environ.get("APPID", "271590")
+RUN_ID = os.environ.get("RUN_ID") or time.strftime("%Y%m%dT%H%M%S")
+OUT_DIR = os.environ.get("OUT_DIR") or os.path.join(REPO, "artifacts", RUN_ID)
+BRIDGE_PORT = int(os.environ.get("BRIDGE_PORT", "55900"))
+STEAM_ROOT = os.environ.get("STEAM_APPS") or os.path.dirname(os.path.dirname(GAME_DIR))
+COMPAT = os.path.join(STEAM_ROOT, "compatdata", APPID)
+ARCHIVE_DIR = os.path.join(REPO, "artifacts", "official-scripthookv")
+
+
+def run(cmd, timeout=20):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return p.returncode, p.stdout.strip(), p.stderr.strip()
+    except Exception as e:  # noqa
+        return 127, "", str(e)
+
+
+def sha256(path):
+    if not os.path.isfile(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pe_machine(path):
+    rc, out, _ = run(["file", "-b", path])
+    return out if rc == 0 else None
+
+
+def pe_version_strings(path):
+    """Read FileVersion/ProductVersion from PE .rsrc via UTF-16LE strings."""
+    rc, out, _ = run(["strings", "-el", path])
+    vals = {}
+    if rc != 0:
+        return vals
+    lines = out.splitlines()
+    for i, line in enumerate(lines):
+        for key in ("FileVersion", "ProductVersion", "CompanyName"):
+            if line.strip() == key and i + 1 < len(lines):
+                vals[key] = lines[i + 1].strip()
+    return vals
+
+
+def port_free(port):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        s.bind(("127.0.0.1", port))
+        return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
+def parse_acf(path):
+    d = {}
+    if not os.path.isfile(path):
+        return d
+    txt = open(path, "r", errors="replace").read()
+    for key in ("appid", "name", "buildid", "StateFlags", "LastUpdated", "LastPlayed",
+                "SizeOnDisk", "installdir"):
+        m = re.search(r'"%s"\s+"([^"]*)"' % key, txt)
+        if m:
+            d[key] = m.group(1)
+    return d
+
+
+def desktop_lock():
+    info = {
+        "XDG_SESSION_TYPE": os.environ.get("XDG_SESSION_TYPE"),
+        "DISPLAY": os.environ.get("DISPLAY"),
+        "WAYLAND_DISPLAY": os.environ.get("WAYLAND_DISPLAY"),
+    }
+    rc, out, _ = run(["gdbus", "call", "-e", "-d", "org.gnome.ScreenSaver",
+                      "-o", "/org/gnome/ScreenSaver",
+                      "-m", "org.gnome.ScreenSaver.GetActive"])
+    if rc == 0:
+        info["gnome_screensaver_active"] = "true" in out.lower()
+        info["raw"] = out
+    else:
+        info["gnome_screensaver_active"] = None
+    return info
+
+
+def running_procs():
+    rc, out, _ = run(["pgrep", "-l", r"GTA5\.exe|GTA5_BE|PlayGTAV|Rockstar Games/Launcher|steam.exe"])
+    return [l for l in out.splitlines() if l.strip()] if rc == 0 else []
+
+
+def list_game_overrides(game_dir):
+    names = ["ScriptHookV.dll", "dinput8.dll", "xinput1_4.dll", "dsound.dll",
+             "version.dll", "d3d11.dll", "d3d9.dll", "winhttp.dll"]
+    found = {}
+    for n in names:
+        p = os.path.join(game_dir, n)
+        if os.path.exists(p):
+            found[n] = {"path": p, "size": os.path.getsize(p), "sha256": sha256(p)}
+    for f in sorted(os.listdir(game_dir)) if os.path.isdir(game_dir) else []:
+        if f.lower().endswith(".asi"):
+            p = os.path.join(game_dir, f)
+            found[f] = {"path": p, "size": os.path.getsize(p), "sha256": sha256(p)}
+    return found
+
+
+def saves():
+    base = os.path.join(COMPAT, "pfx/drive_c/users/steamuser/Documents",
+                        "Rockstar Games/GTA V/Profiles")
+    out = []
+    if os.path.isdir(base):
+        for root, _dirs, files in os.walk(base):
+            for f in files:
+                if f.startswith("SGTA"):
+                    p = os.path.join(root, f)
+                    st = os.stat(p)
+                    out.append({"path": p, "size": st.st_size,
+                                "mtime": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(st.st_mtime))})
+    return sorted(out, key=lambda x: x["mtime"], reverse=True)
+
+
+def toolchain():
+    executable = shutil.which(os.getenv("ZIG") or "zig")
+    zig = None
+    if executable:
+        rc, out, _ = run([executable, "version"])
+        zig = {"path": executable, "version": out if rc == 0 else None}
+    bins = {}
+    for b in ("clang", "lld", "ld.lld", "llvm-dlltool", "llvm-objdump", "llvm-readobj",
+              "x86_64-w64-mingw32-gcc", "unzip", "python3", "docker"):
+        bins[b] = shutil.which(b)
+    return {"zig": zig, "bins": bins}
+
+
+def docker_images():
+    if not shutil.which("docker"):
+        return []
+    rc, out, _ = run(["docker", "images", "--format", "{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}"], timeout=20)
+    return [l for l in out.splitlines() if re.search(r"robonix|nav2", l, re.I)] if rc == 0 else []
+
+
+def main():
+    os.umask(0o077)
+    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(os.path.join(REPO, "artifacts"), exist_ok=True)
+    rep = {"run_id": RUN_ID, "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+           "game_dir": GAME_DIR, "appid": APPID, "checks": {}}
+    c = rep["checks"]
+
+    c["game_dir_exists"] = os.path.isdir(GAME_DIR)
+    acf = parse_acf(os.path.join(STEAM_ROOT, "appmanifest_%s.acf" % APPID))
+    rep["appmanifest"] = acf
+
+    exe = os.path.join(GAME_DIR, "GTA5.exe")
+    exe_hash = sha256(exe)
+    pe_ver = pe_version_strings(exe) if exe_hash else {}
+    rep["gta5_exe"] = {
+        "path": exe, "exists": os.path.isfile(exe), "sha256": exe_hash,
+        "machine": pe_machine(exe) if exe_hash else None, "pe_versions": pe_ver,
+    }
+    # versioninfo.txt cross-check
+    expected = {}
+    vi = os.path.join(GAME_DIR, "versioninfo.txt")
+    if os.path.isfile(vi):
+        for line in open(vi, errors="replace"):
+            parts = line.split()
+            if len(parts) >= 3:
+                expected[parts[0]] = {"version": parts[1], "sha256": parts[2].lower()}
+    rep["versioninfo_txt"] = expected
+    vmatch = expected.get("GTA5.exe")
+    rep["gta5_exe_matches_versioninfo"] = bool(
+        vmatch and exe_hash and vmatch["sha256"] == exe_hash
+        and vmatch["version"] == pe_ver.get("FileVersion"))
+    vt = os.path.join(GAME_DIR, "version.txt")
+    rep["version_txt"] = open(vt, errors="replace").read().strip() if os.path.isfile(vt) else None
+
+    # Proton
+    proton = {"compatdata_exists": os.path.isdir(COMPAT)}
+    vf = os.path.join(COMPAT, "version")
+    if os.path.isfile(vf):
+        proton["compat_version"] = open(vf, errors="replace").read().strip()
+    ci = os.path.join(COMPAT, "config_info")
+    if os.path.isfile(ci):
+        proton["config_info_first_line"] = open(ci, errors="replace").read().splitlines()[0]
+    for apps in steam_apps():
+        base = str(apps / "common" / "Proton - Experimental")
+        pv = os.path.join(base, "version")
+        if os.path.isfile(pv):
+            proton["proton_dir"] = base
+            proton["proton_version"] = open(pv, errors="replace").read().strip()
+    rep["proton"] = proton
+
+    rep["running_procs"] = running_procs()
+    rep["desktop"] = desktop_lock()
+    rep["game_overrides"] = list_game_overrides(GAME_DIR)
+    rep["saves"] = saves()
+    rep["toolchain"] = toolchain()
+    rep["docker_images"] = docker_images()
+
+    # Ports
+    rep["ports"] = {
+        "bridge_port": BRIDGE_PORT,
+        "bridge_port_free_127.0.0.1": port_free(BRIDGE_PORT),
+        "next_ports_free": {str(p): port_free(p) for p in range(BRIDGE_PORT + 1, BRIDGE_PORT + 4)},
+    }
+    rep["ros_domain_id_candidate"] = 72
+    rep["ros_distros"] = [os.environ["ROS_DISTRO"]] if os.getenv("ROS_DISTRO") else []
+
+    # SHV archive presence
+    rep["shv_archive"] = {}
+    if os.path.isdir(ARCHIVE_DIR):
+        for f in sorted(os.listdir(ARCHIVE_DIR)):
+            p = os.path.join(ARCHIVE_DIR, f)
+            if os.path.isfile(p) and f.endswith(".zip"):
+                rep["shv_archive"][f] = {"size": os.path.getsize(p), "sha256": sha256(p)}
+
+    # summary
+    fails = []
+    if not c["game_dir_exists"]:
+        fails.append("game_dir_missing")
+    if not rep["gta5_exe"]["exists"]:
+        fails.append("gta5_exe_missing")
+    if not rep["gta5_exe_matches_versioninfo"]:
+        fails.append("gta5_version_hash_mismatch")
+    if not rep["proton"]["compatdata_exists"]:
+        fails.append("compatdata_missing")
+    rep["summary"] = {"overall": "PASS" if not fails else "FAIL", "fails": fails}
+
+    txt_path = os.path.join(OUT_DIR, "preflight.txt")
+    json_path = os.path.join(OUT_DIR, "preflight.json")
+    with open(json_path, "w") as f:
+        json.dump(rep, f, indent=2, ensure_ascii=False)
+    with open(txt_path, "w") as f:
+        f.write(render_text(rep))
+    # also refresh a stable pointer
+    with open(os.path.join(REPO, "artifacts", "preflight_latest.json"), "w") as f:
+        json.dump(rep, f, indent=2, ensure_ascii=False)
+
+    print(render_text(rep))
+    print("\n[preflight] wrote", txt_path)
+    print("[preflight] wrote", json_path)
+    return 0 if not fails else 1
+
+
+def render_text(r):
+    L = []
+    a = L.append
+    a("# GTA preflight  run_id=%s  %s" % (r["run_id"], r["generated"]))
+    a("game_dir=%s" % r["game_dir"])
+    am = r.get("appmanifest", {})
+    a("steam: name=%s buildid=%s stateflags=%s lastplayed=%s" % (
+        am.get("name"), am.get("buildid"), am.get("StateFlags"), am.get("LastPlayed")))
+    e = r["gta5_exe"]
+    a("GTA5.exe: exists=%s machine=%s" % (e["exists"], e["machine"]))
+    a("  FileVersion=%s ProductVersion=%s" % (e["pe_versions"].get("FileVersion"),
+                                              e["pe_versions"].get("ProductVersion")))
+    a("  sha256=%s" % e["sha256"])
+    a("  matches versioninfo.txt=%s" % r["gta5_exe_matches_versioninfo"])
+    a("version.txt (NOT the exe version)=%s" % r["version_txt"])
+    p = r["proton"]
+    a("proton: compat=%s version=%s dir=%s ver=%s" % (
+        p.get("compatdata_exists"), p.get("compat_version"), p.get("proton_dir"), p.get("proton_version")))
+    d = r["desktop"]
+    a("desktop: session=%s locked=%s DISPLAY=%r WAYLAND=%r" % (
+        d.get("XDG_SESSION_TYPE"), d.get("gnome_screensaver_active"), d.get("DISPLAY"), d.get("WAYLAND_DISPLAY")))
+    rp = r["running_procs"]
+    a("running procs (%d):" % len(rp))
+    for l in rp[:6]:
+        a("  " + l[:160])
+    a("game overrides present: %s" % (list(r["game_overrides"].keys()) or "none"))
+    a("saves (%d):" % len(r["saves"]))
+    for s in r["saves"][:6]:
+        a("  %s  %d B  %s" % (s["path"].split("GTA V/")[-1], s["size"], s["mtime"]))
+    t = r["toolchain"]
+    a("toolchain: zig=%s (%s)" % (t["zig"]["path"] if t["zig"] else None,
+                                  t["zig"]["version"] if t["zig"] else None))
+    a("  bins: " + ", ".join("%s=%s" % (k, v) for k, v in t["bins"].items() if v))
+    a("ports: bridge %d free=%s next=%s" % (r["ports"]["bridge_port"],
+        r["ports"]["bridge_port_free_127.0.0.1"], r["ports"]["next_ports_free"]))
+    a("ros distros: %s  domain_id_candidate=%s" % (r["ros_distros"], r["ros_domain_id_candidate"]))
+    a("docker robonix/nav2 images: %d" % len(r["docker_images"]))
+    for im in r["docker_images"][:8]:
+        a("  " + im)
+    a("shv archive files: %d" % len(r["shv_archive"]))
+    for k, v in r["shv_archive"].items():
+        a("  %s %d B %s" % (k, v["size"], v["sha256"]))
+    a("SUMMARY: %s %s" % (r["summary"]["overall"], r["summary"]["fails"]))
+    return "\n".join(L) + "\n"
+
+
+if __name__ == "__main__":
+    sys.exit(main())
