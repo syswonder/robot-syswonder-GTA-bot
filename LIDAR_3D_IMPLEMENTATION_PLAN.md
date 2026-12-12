@@ -2,6 +2,8 @@
 
 实施者为 `tmux robonix:5.0`。项目入口、运行环境和四层导航架构见 [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)。本轮以 [室外部署](outdoor/robonix_manifest.yaml) 为准。LiDAR 的游戏射线起点和 ROS TF 都设为 `gta_base_link` 上方 **0.60 m**，以本计划替代此前讨论的 0.55 m 单环改法。
 
+> 下文保存首版双相采样方案。当前四相扫描、路面高度和验证命令见 [项目交接](PROJECT_OVERVIEW.md#无游戏验证)。
+
 ## 目标与初始采样预算
 
 | 项目 | 首版目标 |

@@ -13,8 +13,10 @@ Bridges the local JSONL link (TCP 127.0.0.1:55900, spoken by GtaRobonix.asi or
   `gta_laser` frame, `inf` for completed misses and values below `range_min`
   for unavailable rays). Static TF
   `gta_base_link -> gta_laser` is published at init. The six-layer plugin
-  publishes interleaved A/B horizontal phases (`angle_min` at `-pi` or
-  `-pi + 3.75°`, `angle_increment` 7.5°) with the batch sampling time.
+  publishes 48 native rays per batch on a 192-slot grid starting at `-pi`
+  with a 1.875° increment. Phases A/B/C/D select slots 0/2/1/3 modulo 4.
+  Visible pedestrian returns may fill additional slots. Unobserved slots
+  are zero and must never clear the map.
 - `robonix/primitive/lidar/lidar3d` — hits-only `sensor_msgs/PointCloud2` on
   `/gta/lidar/points` (default). Five pitched layers (-7°, +10°, +22°, +36°,
   +52°) contribute `x/y/z` in `gta_laser` plus a `ring` field. Misses and
@@ -28,21 +30,19 @@ Bridges the local JSONL link (TCP 127.0.0.1:55900, spoken by GtaRobonix.asi or
   `depth_enabled: true`.
 - `robonix/primitive/camera/intrinsics` — optional latched
   `sensor_msgs/CameraInfo` on `/gta/camera/camera_info` with the same stamp and
-  frame as each depth image. `camera_forward_m` (default `0.20`) and
-  `camera_height_m` (default `1.0`) must match the ASI depth origin; test
-  deployments use `floor_height_m: 0.0`.
+  frame as each depth image.
 
-When depth is enabled the primitive also broadcasts static TF
-`gta_base_link -> gta_camera_optical_frame` (optical axes x right, y down,
-z forward) and verifies the full `gta_odom -> camera` chain at capture time.
-Depth frames require a fresh, ready state from the same session. Depth defaults
-off; without it no depth publishers, camera static TF, or TF listener are
-created.
+GPU mode uses 320 × 200 depth and broadcasts a dynamic transform from
+`gta_odom` to `gta_camera_optical_frame` at capture time. Ray mode uses a
+static transform from `gta_base_link` with `camera_forward_m` and
+`camera_height_m` matching the ASI. Both modes require a fresh, ready
+state in the same session.
 
 Set `floor_height_m` to the measured elevation of the flat test scene in the
 plugin's pose coordinates. The primitive subtracts it from the published `z`.
-Set `laser_height_m` to the plugin's `scan_height_m` above the player origin,
-0.60 m for the six-layer ASI. Both default to zero for the planar test fixture.
+Set `laser_height_m` to the plugin's `scan_height_m` above the base,
+0.60 m in the outdoor profile. With `ground_relative=1` the ASI sets the base
+Z from street elevation and keeps the original entity coordinates for RTK.
 The plugin reports its actual `scan_height_m` in state/hello frames; on a
 mismatch with `laser_height_m` the driver logs it and drops scan and point
 clouds so wrong geometry never reaches the map.
