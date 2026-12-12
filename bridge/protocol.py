@@ -61,7 +61,8 @@ COLLISION_CATEGORIES = {
     "glass": 0x40,
     "pickups": 0x20,
 }
-COLLISION_DEFAULT = COLLISION_CATEGORIES["world"] | COLLISION_CATEGORIES["objects"]
+COLLISION_DEFAULT = sum(COLLISION_CATEGORIES[key]
+                        for key in ("world", "objects", "vehicles", "pedestrians"))
 COLLISION_ALLOWED = sum(COLLISION_CATEGORIES.values())
 
 GAME_TYPES = {"hello", "state", "scan", "points", "depth", "ack", "error"}

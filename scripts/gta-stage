@@ -39,6 +39,7 @@ scan_height_m=0.60
 emit_state_hz=20
 emit_scan_hz=10
 scan_enabled=1
+collision_flags=23
 log_enabled=1
 """
 

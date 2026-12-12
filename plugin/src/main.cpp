@@ -33,7 +33,7 @@ constexpr float kScanSweepTimeoutSec = 0.20f;
 constexpr int kScanMaxHandleAttempts = 2;  // bounded skip for invalid handles
 constexpr float kScanRangeMin = 0.2f;
 constexpr float kScanRangeMax = 12.0f;
-constexpr int kDefaultCollisionFlags = 0x11;   // world and objects
+constexpr int kDefaultCollisionFlags = 0x17;   // world, vehicles, pedestrians, objects
 constexpr int kAllowedCollisionFlags = 0x17f;  // all selectable classes except water
 constexpr int kGlassCollisionFlag = 0x40;
 constexpr int kPedestrianCollisionFlag = 0x04;
@@ -84,6 +84,7 @@ struct Config {
     int emit_state_hz = 20;
     int emit_scan_hz = 10;
     int scan_enabled = 1;
+    int collision_flags = kDefaultCollisionFlags;
     int depth_enabled = 0;
     bool gpu_depth = false;
     bool gpu_depth_reversed = true;
@@ -255,6 +256,12 @@ void load_config() {
             else if (!std::strcmp(k, "scan_height_m")) g_cfg.scan_height_m = (float)std::atof(v);
             else if (!std::strcmp(k, "emit_state_hz")) g_cfg.emit_state_hz = std::atoi(v);
             else if (!std::strcmp(k, "emit_scan_hz")) g_cfg.emit_scan_hz = std::atoi(v);
+            else if (!std::strcmp(k, "collision_flags")) {
+                char* end = nullptr;
+                const long flags = std::strtol(v, &end, 10);
+                if (*end == '\0' && flags > 0 && !(flags & ~kAllowedCollisionFlags))
+                    g_cfg.collision_flags = static_cast<int>(flags);
+            }
             else if (!std::strcmp(k, "scan_enabled")) g_cfg.scan_enabled = std::atoi(v);
             else if (!std::strcmp(k, "depth_enabled")) g_cfg.depth_enabled = std::atoi(v);
             else if (!std::strcmp(k, "depth_source")) g_cfg.gpu_depth = !std::strcmp(v, "gpu");
@@ -1236,7 +1243,9 @@ void script_main_impl(HMODULE module) {
     std::snprintf(g_session, sizeof(g_session), "%08x%04x",
                   (unsigned)GetTickCount64(), (unsigned)GetCurrentProcessId());
     load_config();
+    g_shared.requested_collision_flags = g_collision_flags = g_cfg.collision_flags;
     log_init();
+    logf("collision_config", "flags=%d", g_collision_flags);
     logf("config", "host=%s port=%d scan=%d scan_height_m=%.3f depth=%d level_camera_on_motion=%d",
          g_cfg.host, g_cfg.port, g_cfg.scan_enabled, g_cfg.scan_height_m,
          g_cfg.depth_enabled, g_cfg.level_camera_on_motion);

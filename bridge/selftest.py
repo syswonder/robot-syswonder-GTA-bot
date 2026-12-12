@@ -109,9 +109,10 @@ class TestCollisionLoopback(unittest.TestCase):
                 self.assertEqual(server.request_collision_flags(19), "unsupported")
 
                 state["seq"] = 2
+                self.assertEqual(P.COLLISION_DEFAULT, 23)
                 state["collision_flags"] = P.COLLISION_DEFAULT
                 client.sendall(P.encode(state))
-                self.assertTrue(wait_for(lambda: server.collision_status()["flags"] == 17))
+                self.assertTrue(wait_for(lambda: server.collision_status()["flags"] == 23))
                 for bad in (0, True, 0x80):
                     with self.assertRaises(P.ProtocolError):
                         server.request_collision_flags(bad)
