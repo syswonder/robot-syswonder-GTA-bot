@@ -236,8 +236,16 @@ class TestValidation(unittest.TestCase):
             self.assertEqual(out["bins"], 48)
             self.assertAlmostEqual(out["scan_height_m"], 0.6)
             self.assertEqual(len(out["ranges"]), 48)
+        for phase, slot in zip("ABCD", [0, 2, 1, 3]):
+            msg = scan_msg(phase, bins=192)
+            msg.update(angle_min=-math.pi, angle_increment=math.tau / 192,
+                       angle_max=math.pi - math.tau / 192, ranges=[0.] * 192)
+            msg["ranges"][slot::4] = ["inf"] * 48
+            ranges = P.validate_scan(msg)["ranges"]
+            self.assertEqual(sum(math.isinf(r) for r in ranges), 48)
+            self.assertEqual(ranges.count(0.), 144)
         for bad in (
-            dict(scan_msg(), phase="C"),
+            dict(scan_msg(), phase="E"),
             dict(scan_msg(), bins=47),
             dict(scan_msg(), scan_height_m=-0.1),
             dict(scan_msg(), capture_span_s=6.0),

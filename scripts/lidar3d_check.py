@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Headless checks for the six-layer LiDAR geometry and PointCloud2 path.
 
-Mirrors the ASI scheduler (A/B phases, 24-beam auxiliary halves) and the
+Mirrors the ASI scheduler (A/B/C/D phases, 24-beam auxiliary halves) and the
 driver's PointCloud2 layout, then decodes the payload with the local mapper's
 own pointcloud_xyz reader. Run from the repo root:
 
@@ -24,7 +24,7 @@ from local_mapping_rbnx import sensors  # noqa: E402
 
 BINS = 48
 INC = 2.0 * math.pi / BINS
-PHASE = math.radians(3.75)
+PHASES = tuple(math.radians(d) for d in (0, 3.75, 1.875, 5.625))
 ELEV_DEG = (-7.0, 0.0, 10.0, 22.0, 36.0, 52.0)
 # Aux rings 1..5 must cover the pitched layers, skipping the horizontal one.
 AUX_ELEV_DEG = (-7.0, 10.0, 22.0, 36.0, 52.0)
@@ -44,13 +44,13 @@ def direction(elev: float, az: float) -> tuple[float, float, float]:
 def check_phases() -> list[str]:
     problems = []
     union = set()
-    for offset in (0.0, PHASE):
+    for offset in PHASES:
         for i in range(BINS):
             union.add(round((beam_azimuth(i, offset) + math.pi) % (2 * math.pi), 9))
-    expected = {round(i * math.pi / 48.0, 9) for i in range(96)}
+    expected = {round(i * math.pi / 96.0, 9) for i in range(192)}
     if union != expected:
-        problems.append(f"A/B union has {len(union)} azimuths, expected 96 at 3.75 deg")
-    if abs((beam_azimuth(0, PHASE) - beam_azimuth(0, 0.0)) - PHASE) > 1e-9:
+        problems.append(f"phase union has {len(union)} azimuths, expected 192 at 1.875 deg")
+    if abs((beam_azimuth(0, PHASES[1]) - beam_azimuth(0, 0.0)) - math.radians(3.75)) > 1e-9:
         problems.append("B phase does not start 3.75 deg after A")
     return problems
 
@@ -70,17 +70,15 @@ def check_aux_layers() -> list[str]:
 def check_aux_schedule() -> list[str]:
     problems = []
     coverage = {ring: set() for ring in range(1, 6)}
-    for n in range(10):
-        ring = 1 + (n // 2) % 5
+    pairs = [1, 2, 1, 3, 1, 4, 1, 5]
+    for n in range(16):
+        ring = pairs[n // 2]
         parity = n % 2
         for slot in range(BINS // 2):
             coverage[ring].add((parity + 2 * slot) % BINS)
     for ring, bins in coverage.items():
         if len(bins) != BINS:
-            problems.append(f"aux ring {ring} covers {len(bins)}/48 bins in 10 batches")
-    # Batch pairs complete one layer every 400 ms, five layers per 2 s.
-    if [1 + (n // 2) % 5 for n in range(10)] != [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]:
-        problems.append("aux layer order is not two batches per layer")
+            problems.append(f"aux ring {ring} covers {len(bins)}/48 bins in 16 batches")
     return problems
 
 
@@ -165,7 +163,7 @@ def main() -> int:
         for problem in problems:
             print(f"FAIL: {problem}")
         return 1
-    print("PASS: 96 A/B azimuths, 5 aux layers x 48 bins in 10 batches, "
+    print("PASS: 192 A/B/C/D azimuths, 5 aux layers x 48 bins in 16 batches, "
           "aux rings -7/+10/+22/+36/+52 deg, 0.60 m ground contact, "
           "PointCloud2 round-trip")
     return 0

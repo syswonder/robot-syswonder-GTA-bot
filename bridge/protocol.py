@@ -239,7 +239,7 @@ def validate_scan(msg: dict) -> dict:
             raise ProtocolError("bad_scan_height", str(height))
         out["scan_height_m"] = height
     if "phase" in msg:
-        if msg["phase"] not in ("A", "B"):
+        if msg["phase"] not in ("A", "B", "C", "D"):
             raise ProtocolError("bad_phase", str(msg["phase"]))
         out["phase"] = msg["phase"]
     return out

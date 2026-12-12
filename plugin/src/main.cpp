@@ -14,6 +14,7 @@
 #include <ws2tcpip.h>
 #include "sdk.hpp"
 #include "ground.hpp"
+#include "scan.hpp"
 #include "../gpu_depth/frame.hpp"
 
 #include <cmath>
@@ -27,10 +28,8 @@ namespace {
 
 constexpr int kProtoVersion = 1;
 constexpr int kMaxLine = 64 * 1024;
-constexpr int kScanBins = 48;              // 48-64 bins keeps a ring >=5 Hz at 60 fps
+constexpr int kScanBins = lidar::rays;  // physical horizontal rays per batch
 constexpr int kScanMaxInFlight = 8;        // shape-tests outstanding at once
-constexpr int kScanMaxInFlightWithDepth = 6;  // laser leaves up to 2 slots for depth
-constexpr float kScanSweepTimeoutSec = 0.20f;
 constexpr int kScanMaxHandleAttempts = 2;  // bounded skip for invalid handles
 constexpr float kScanRangeMin = 0.2f;
 constexpr float kScanRangeMax = 12.0f;
@@ -52,11 +51,9 @@ constexpr float kDepthDrainTimeoutSec = 1.0f;
 constexpr int kDepthMaxHandleAttempts = 2;
 constexpr float kDepthMotionM = 0.03f;
 constexpr float kDepthMotionRad = 0.034906585f;   // 2 degrees
-constexpr float kPi = 3.14159265358979323846f;
+constexpr float kPi = lidar::pi;
 
-// Six-layer MID-360-like sampling. The 0 degree layer runs two interleaved
-// 48-beam phases (A at -pi, B at -pi + 3.75 deg), the other five layers are
-// sampled 24 beams at a time so a full layer takes two batches.
+// Six layers share the engine's eight asynchronous shape-test slots.
 constexpr int kScanLayerCount = 6;
 constexpr float kScanElevationRad[kScanLayerCount] = {
     -7.f * kPi / 180.f, 0.f, 10.f * kPi / 180.f,
@@ -65,8 +62,7 @@ constexpr int kAuxLayerCount = kScanLayerCount - 1;
 // Aux rings 1..5 skip the horizontal 0 degree layer and keep the pitched set.
 constexpr int kAuxElevationIndex[kAuxLayerCount] = {0, 2, 3, 4, 5};
 constexpr int kAuxRaysPerBatch = kScanBins / 2;          // 24 of the 48 azimuths
-constexpr float kScanPhaseOffset = 3.75f * kPi / 180.f;  // interleaved A/B
-constexpr float kScanBatchPeriodSec = 0.200f;
+constexpr int kAuxPeriodMs = 200;
 constexpr float kScanBatchTimeoutSec = 0.7f;
 constexpr float kAuxBatchTimeoutSec = 2.0f;
 constexpr float kScanHeightDefaultM = 1.0f;   // legacy INIs without scan_height_m
@@ -285,6 +281,7 @@ void load_config() {
         }
     }
     std::fclose(f);
+    if (g_cfg.emit_scan_hz < 1 || g_cfg.emit_scan_hz > 20) g_cfg.emit_scan_hz = 10;
     if (!std::isfinite(g_cfg.scan_height_m) || g_cfg.scan_height_m < kScanHeightMinM
         || g_cfg.scan_height_m > kScanHeightMaxM) {
         g_cfg.scan_height_m = kScanHeightDefaultM;
@@ -492,13 +489,13 @@ void publish_scan(const float* ranges, float angle_min, float angle_inc, double 
     int off = std::snprintf(buf, sizeof(buf),
         "{\"v\":%d,\"type\":\"scan\",\"session\":\"%s\",\"seq\":%llu,\"t_game\":%.3f,"
         "\"capture_span_s\":%.3f,\"scan_height_m\":%.3f,\"phase\":\"%c\","
-        "\"bins\":%d,\"angle_min\":%.5f,\"angle_max\":%.5f,\"angle_increment\":%.5f,"
+        "\"bins\":%d,\"angle_min\":%.8f,\"angle_max\":%.8f,\"angle_increment\":%.8f,"
         "\"range_min\":%.3f,\"range_max\":%.3f,\"ranges\":[",
         kProtoVersion, g_session, static_cast<unsigned long long>(++g_scan_seq), t_game,
-        capture_span_s, g_cfg.scan_height_m, phase ? 'B' : 'A',
-        kScanBins, angle_min, angle_min + angle_inc * (kScanBins - 1), angle_inc,
+        capture_span_s, g_cfg.scan_height_m, 'A' + phase,
+        lidar::bins, angle_min, angle_min + angle_inc * (lidar::bins - 1), angle_inc,
         kScanRangeMin, kScanRangeMax);
-    for (int i = 0; i < kScanBins; ++i) {
+    for (int i = 0; i < lidar::bins; ++i) {
         if (i) buf[off++] = ',';
         if (std::isinf(ranges[i]))
             off += std::snprintf(buf + off, sizeof(buf) - off, "\"inf\"");
@@ -573,9 +570,7 @@ void publish_depth(double t_game, float capture_span_s, float fx, float fy,
 }
 
 // ---- scan batches (game thread) ----
-// One horizontal batch runs at a time (A/B phases alternate every 200 ms) and
-// one auxiliary batch samples 24 beams of one pitch layer at a time (layer
-// pairs complete in 400 ms, five layers in ~2 s at the target cadence). Both
+// One horizontal and one auxiliary batch can run concurrently. Both
 // keep a fixed capture pose; the horizontal batch always wins the shared
 // shape-test slots. 0.0 marks an unavailable ray and never clears space.
 enum BeamState : uint8_t { kBeamPending, kBeamInFlight, kBeamDone, kBeamInvalid };
@@ -585,9 +580,8 @@ struct ScanBatch {
     bool active = false;
     bool horizontal = false;
     int ring = 0;             // 0 horizontal, 1..5 aux
-    int phase = 0;            // horizontal A/B, aux even/odd half
+    int phase = 0;            // horizontal A/B/C/D, aux even/odd half
     float elevation = 0.f;
-    float az_offset = 0.f;
     float ox = 0.f, oy = 0.f, oz = 0.f, yaw = 0.f;
     double t0 = 0.0;
     uint64_t deadline_ms = 0;
@@ -598,7 +592,7 @@ struct ScanBatch {
     PendingRay pending[kScanBins];
     uint8_t state[kScanBins];
     float ranges[kScanBins];
-    float ped_ranges[kScanBins];
+    float ped_ranges[lidar::bins];
 };
 
 ScanBatch g_batches[2];   // 0 horizontal, 1 auxiliary layers
@@ -641,14 +635,10 @@ bool scan_active() {
     return g_batches[0].active || g_batches[1].active;
 }
 
-int batch_bin(const ScanBatch& b, int slot) {
-    return b.horizontal ? slot : (b.phase + 2 * slot) % kScanBins;
-}
-
 void batch_dir(const ScanBatch& b, int slot, float yaw, float d[3]) {
-    const int bin = batch_bin(b, slot);
-    const float az = -kPi + 2.f * kPi * bin / kScanBins
-                    + (b.horizontal ? b.az_offset : 0.f) + yaw;
+    const float az = -kPi + yaw + (b.horizontal
+        ? lidar::native_bin(slot, b.phase) * lidar::increment
+        : (b.phase + 2 * slot) * (2.f * kPi / kScanBins));
     const float ce = std::cos(b.elevation);
     d[0] = ce * std::cos(az);
     d[1] = ce * std::sin(az);
@@ -658,8 +648,6 @@ void batch_dir(const ScanBatch& b, int slot, float yaw, float d[3]) {
 void sample_visible_pedestrians(const Pose& p, int player_ped, ScanBatch& b) {
     int entities[kPedestrianPoolCapacity];
     const int count = hook_world_get_all_peds(entities, kPedestrianPoolCapacity);
-    const float angle_increment = 2.f * kPi / kScanBins;
-    const float angle_min = -kPi + b.az_offset;
     for (int i = 0; i < count && i < kPedestrianPoolCapacity; ++i) {
         const int ped = entities[i];
         if (ped == 0 || ped == player_ped) continue;
@@ -671,9 +659,7 @@ void sample_visible_pedestrians(const Pose& p, int player_ped, ScanBatch& b) {
             || !(std::fabs(pos.z - p.game_z) <= kPedestrianElevationToleranceM)) continue;
 
         const float angle = std::remainder(std::atan2(dy, dx) - p.game_yaw, 2.f * kPi);
-        int bin = static_cast<int>(std::lround((angle - angle_min) / angle_increment));
-        bin %= kScanBins;
-        if (bin < 0) bin += kScanBins;
+        const int bin = lidar::nearest_bin(angle);
         const float range = std::fmax(kScanRangeMin, distance - kPedestrianRadiusM);
         if (range >= b.ped_ranges[bin] || !shv::IS_PED_HUMAN(ped)
             || shv::IS_ENTITY_DEAD(ped) || shv::IS_PED_RAGDOLL(ped) || !shv::IS_PED_ON_FOOT(ped)
@@ -689,7 +675,6 @@ void begin_batch(ScanBatch& b, const Pose& p, bool horizontal, int ring, int pha
     b.ring = ring;
     b.phase = phase;
     b.elevation = horizontal ? 0.f : kScanElevationRad[kAuxElevationIndex[ring - 1]];
-    b.az_offset = (horizontal && phase != 0) ? kScanPhaseOffset : 0.f;
     b.ox = p.game_x;
     b.oy = p.game_y;
     b.oz = p.base_z + g_cfg.scan_height_m;
@@ -707,8 +692,8 @@ void begin_batch(ScanBatch& b, const Pose& p, bool horizontal, int ring, int pha
         // 0.0 is below range_min: "invalid/unavailable", distinct from a
         // completed miss (inf) that legitimately clears space.
         b.ranges[i] = 0.f;
-        b.ped_ranges[i] = INFINITY;
     }
+    if (horizontal) for (auto& r : b.ped_ranges) r = INFINITY;
     // A narrow moving pedestrian can pass between the regular laser rays.
     if (horizontal && (g_collision_flags & kPedestrianCollisionFlag))
         sample_visible_pedestrians(p, ignore_entity, b);
@@ -810,22 +795,21 @@ void finish_batch(ScanBatch& b) {
     const double finished = now_ms() / 1000.0;
     const float span = (float)(finished - b.t0);
     if (b.horizontal) {
-        int invalid = 0, miss = 0, pedestrian_hits = 0;
+        int invalid = 0, miss = 0;
+        float scan[lidar::bins]{};
+        for (int i = 0; i < kScanBins; ++i)
+            scan[lidar::native_bin(i, b.phase)] = b.ranges[i];
+        const int pedestrian_hits = lidar::merge_pedestrians(scan, b.ped_ranges);
         for (int i = 0; i < kScanBins; ++i) {
-            const bool invalid_ray = b.state[i] == kBeamInvalid;
-            const float pedestrian = b.ped_ranges[i];
-            if (std::isfinite(pedestrian) && (invalid_ray || pedestrian < b.ranges[i])) {
-                b.ranges[i] = pedestrian;
-                ++pedestrian_hits;
-            } else if (invalid_ray) ++invalid;
-            else if (std::isinf(b.ranges[i])) ++miss;
+            const float range = scan[lidar::native_bin(i, b.phase)];
+            if (range == 0.f) ++invalid;
+            else if (std::isinf(range)) ++miss;
         }
-        logf("scan_ring", "phase=%c bins=%d elev_deg=0 span_ms=%.0f invalid=%d miss=%d "
+        logf("scan_ring", "phase=%c bins=%d rays=%d elev_deg=0 span_ms=%.0f invalid=%d miss=%d "
              "pedestrian_hits=%d height_m=%.3f",
-             b.phase ? 'B' : 'A', kScanBins, span * 1000.f, invalid, miss,
+             'A' + b.phase, lidar::bins, kScanBins, span * 1000.f, invalid, miss,
              pedestrian_hits, g_cfg.scan_height_m);
-        publish_scan(b.ranges, -kPi + b.az_offset, 2.f * kPi / kScanBins, b.t0,
-                     b.phase, span);
+        publish_scan(scan, -kPi, lidar::increment, b.t0, b.phase, span);
         ++g_stat_h_msgs;
         g_stat_h_rays += (uint64_t)kScanBins;
     } else {
@@ -1401,21 +1385,19 @@ void script_main_impl(HMODULE module) {
                           speed > 0.05f, speed);
         }
 
-        // Six-layer scan: horizontal A/B batches every 200 ms, 24-beam
-        // auxiliary halves round-robin over the five pitch layers. Horizontal
-        // always owns the shape-test slots first; aux runs on the remainder.
+        // Rate is a ceiling: never overlap two horizontal sweeps or reuse stale hits.
         if (g_cfg.scan_enabled && ready) {
             if (!collision_config_pending) {
                 if (!g_batches[0].active && ms >= g_next_horiz_ms) {
                     begin_batch(g_batches[0], p, true, 0, g_next_horiz_phase, ped);
-                    g_next_horiz_phase ^= 1;
-                    g_next_horiz_ms = ms + (uint64_t)(kScanBatchPeriodSec * 1000.f);
+                    g_next_horiz_phase = (g_next_horiz_phase + 1) % lidar::phases;
+                    g_next_horiz_ms = ms + (999 + g_cfg.emit_scan_hz) / g_cfg.emit_scan_hz;
                 }
                 if (!g_batches[1].active && !g_depth_started && ms >= g_next_aux_ms) {
                     const int n = g_aux_counter++;
-                    const int ring = 1 + (n / 2) % kAuxLayerCount;
+                    const int ring = lidar::aux_ring(n);
                     begin_batch(g_batches[1], p, false, ring, n % 2, ped);
-                    g_next_aux_ms = ms + (uint64_t)(kScanBatchPeriodSec * 1000.f);
+                    g_next_aux_ms = ms + kAuxPeriodMs;
                 }
             }
             if (scan_active()) step_scan_batches();
