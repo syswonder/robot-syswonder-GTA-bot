@@ -80,6 +80,10 @@ local_costmap:
       plugins: [obstacle_layer, local_map_layer, inflation_layer]
       obstacle_layer:
         plugin: nav2_costmap_2d::ObstacleLayer
+        # Nav2 filters twice in gta_odom, where street elevation varies by
+        # hundreds of metres. Only the horizontal, ground-relative scan enters here.
+        min_obstacle_height: -1000.0
+        max_obstacle_height: 2000.0
         observation_sources: scan
         scan:
           topic: "__ROBONIX_SCAN_TOPIC__"
@@ -89,7 +93,8 @@ local_costmap:
           inf_is_valid: true
           obstacle_max_range: 6.0
           raytrace_max_range: 8.0
-          max_obstacle_height: 2.0
+          min_obstacle_height: -1000.0
+          max_obstacle_height: 2000.0
       local_map_layer:
         plugin: robonix_nav2_terminal::LocalMapLayer
         topic: /robonix/local_mapping/cost_grid

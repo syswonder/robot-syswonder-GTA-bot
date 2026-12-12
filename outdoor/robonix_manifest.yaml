@@ -67,7 +67,14 @@ service:
     depth_stride: 1
     depth_min_range_m: 0.2
     depth_max_range_m: 12.0
-    decay_seconds: 10.0
+    # One hit after a clear corridor yields +0.75, above both the cost-grid
+    # and occupancy thresholds. A following clear ray removes a single hit.
+    log_odds_min: -0.30
+    log_odds_occupied: 1.05
+    log_odds_free: 0.60
+    log_odds_max: 1.70
+    decay_seconds: 2.5
+    step_height_m: 0.18
     wall_aversion_radius_m: 0.45
     use_sim_time: false
     webui_host: 127.0.0.1
