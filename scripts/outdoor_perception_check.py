@@ -39,13 +39,15 @@ def check_grid():
     g.integrate_lidar(origin, hit, 20., 0.)
     g.decay(20.1, 0.1)
     assert occupied() == (100, 100), "first hit lost in a previously clear cell"
-    g.decay(20.45, 0.35)
-    assert occupied()[0] == 100, "obstacle disappeared between scan phases"
-    g.integrate_lidar(origin, empty, 20.46, 0., clear_endpoints=miss)
+    # A single bearing returns after four batches. Allow 300 ms per batch
+    # (the pre-change median was 221 ms) and no intermediate observations.
+    g.decay(21.2, 1.1)
+    assert occupied()[0] == 100, "obstacle disappeared during the four-phase cycle"
+    g.integrate_lidar(origin, empty, 21.2, 0., clear_endpoints=miss)
     assert occupied()[0] != 100, "departed obstacle still blocks the corridor"
     for i in range(20):
-        g.integrate_lidar(origin, hit, 21 + i * 0.2, 0.)
-    g.decay(29., 4.)
+        g.integrate_lidar(origin, hit, 22 + i * 0.2, 0.)
+    g.decay(30., 4.)
     assert occupied()[0] != 100, "old unobserved obstacle persists"
 
     for height, expected in ((0.0, False), (0.12, False), (0.25, True), (0.5, True)):
