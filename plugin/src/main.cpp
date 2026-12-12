@@ -13,6 +13,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include "sdk.hpp"
+#include "ground.hpp"
 #include "../gpu_depth/frame.hpp"
 
 #include <cmath>
@@ -81,6 +82,7 @@ struct Config {
     float max_walk_mps = 0.8f;
     float lookahead_m = 0.6f;
     float scan_height_m = kScanHeightDefaultM;
+    bool ground_relative = true;
     int emit_state_hz = 20;
     int emit_scan_hz = 10;
     int scan_enabled = 1;
@@ -213,6 +215,7 @@ bool json_get_string(const char* line, const char* key, char* out, size_t cap) {
 struct Pose {
     float ros_x, ros_y, ros_z, ros_yaw;
     float game_x, game_y, game_z, game_yaw;
+    float base_z;  // ground reference in GTA world coordinates
 };
 
 Pose to_ros_pose(const shv::Vec3& pos, const shv::Vec3& fwd, float heading_deg) {
@@ -223,6 +226,7 @@ Pose to_ros_pose(const shv::Vec3& pos, const shv::Vec3& fwd, float heading_deg) 
     const float dy = pos.y - g_cfg.origin_y;
     p.ros_x =  std::cos(anchor_yaw) * dx + std::sin(anchor_yaw) * dy;
     p.ros_y = -std::sin(anchor_yaw) * dx + std::cos(anchor_yaw) * dy;
+    p.base_z = pos.z;
     p.ros_z = pos.z - g_cfg.origin_z;
     // Prefer forward vector for yaw; falls back to heading if degenerate.
     float east = fwd.x, north = fwd.y;
@@ -254,6 +258,7 @@ void load_config() {
             else if (!std::strcmp(k, "max_walk_mps")) g_cfg.max_walk_mps = (float)std::atof(v);
             else if (!std::strcmp(k, "lookahead_m")) g_cfg.lookahead_m = (float)std::atof(v);
             else if (!std::strcmp(k, "scan_height_m")) g_cfg.scan_height_m = (float)std::atof(v);
+            else if (!std::strcmp(k, "ground_relative")) g_cfg.ground_relative = std::atoi(v) != 0;
             else if (!std::strcmp(k, "emit_state_hz")) g_cfg.emit_state_hz = std::atoi(v);
             else if (!std::strcmp(k, "emit_scan_hz")) g_cfg.emit_scan_hz = std::atoi(v);
             else if (!std::strcmp(k, "collision_flags")) {
@@ -687,7 +692,7 @@ void begin_batch(ScanBatch& b, const Pose& p, bool horizontal, int ring, int pha
     b.az_offset = (horizontal && phase != 0) ? kScanPhaseOffset : 0.f;
     b.ox = p.game_x;
     b.oy = p.game_y;
-    b.oz = p.game_z + g_cfg.scan_height_m;
+    b.oz = p.base_z + g_cfg.scan_height_m;
     b.yaw = p.game_yaw;
     b.t0 = now_ms() / 1000.0;
     b.deadline_ms = now_ms() + (uint64_t)((horizontal ? kScanBatchTimeoutSec
@@ -884,13 +889,13 @@ void start_depth(const Pose& p, int ped) {
     g_depth_t0 = now_ms() / 1000.0;
     g_depth_px = p.game_x;
     g_depth_py = p.game_y;
-    g_depth_pz = p.game_z;
+    g_depth_pz = p.base_z;
     g_depth_yaw = p.game_yaw;
     g_depth_fwd_x = std::cos(p.game_yaw);
     g_depth_fwd_y = std::sin(p.game_yaw);
     g_depth_ox = p.game_x + g_depth_fwd_x * forward;
     g_depth_oy = p.game_y + g_depth_fwd_y * forward;
-    g_depth_oz = p.game_z + up;
+    g_depth_oz = p.base_z + up;
     g_depth_fx = kDepthWidth / (2.f * std::tan(fov * kPi / 360.f));
     g_depth_fy = g_depth_fx;
     g_depth_cx = (kDepthWidth - 1.f) * 0.5f;
@@ -1264,6 +1269,7 @@ void script_main_impl(HMODULE module) {
     uint64_t last_tick_ms = 0;
     uint64_t ticks = 0;
     bool was_ready = false;
+    GroundReference ground;
 
     for (;;) {
         hook_script_wait(0);
@@ -1301,6 +1307,21 @@ void script_main_impl(HMODULE module) {
             speed = shv::GET_ENTITY_SPEED(ped);
         }
         Pose p = to_ros_pose(pos, fwd, heading);
+        if (g_cfg.ground_relative) {
+            if (ready) {
+                float road_z = 0.f;
+                const bool found = shv::GET_GROUND_Z_FOR_3D_COORD(pos.x, pos.y, pos.z + 0.1f, &road_z);
+                const bool measured = ground.update(ped, pos.z, found, road_z);
+                if (!was_ready || ms - last_tick_log_ms > 5000)
+                    logf("ground", "source=%s entity_z=%.3f base_z=%.3f offset=%.3f",
+                         measured ? "native" : (ground.calibrated ? "cached" : "entity"),
+                         pos.z, pos.z - ground.offset, ground.offset);
+            }
+            if (ground.ped == ped) {
+                p.base_z = pos.z - ground.offset;
+                p.ros_z = p.base_z - g_cfg.origin_z;
+            }
+        }
         if (ready && !was_ready) {
             logf("player_ready", "position=(%.4f,%.4f,%.4f) yaw=%.5f", p.game_x, p.game_y, p.game_z, p.game_yaw);
         }
@@ -1448,7 +1469,7 @@ void script_main_impl(HMODULE module) {
             else if (g_batches[0].active && ms / 1000.0 - g_batches[0].t0 > 0.50) why = "laser_backlog";
             else if (std::fabs(p.game_x - g_depth_px) > kDepthMotionM
                      || std::fabs(p.game_y - g_depth_py) > kDepthMotionM
-                     || std::fabs(p.game_z - g_depth_pz) > kDepthMotionM
+                     || std::fabs(p.base_z - g_depth_pz) > kDepthMotionM
                      || std::fabs(std::remainder(p.game_yaw - g_depth_yaw, 2.f * kPi)) > kDepthMotionRad)
                 why = "motion";
             if (why) abort_depth(why);

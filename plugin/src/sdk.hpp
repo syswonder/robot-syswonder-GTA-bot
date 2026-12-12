@@ -79,6 +79,9 @@ static inline BOOL  IS_PED_STOPPED(int p)       { return invoke<BOOL>(0x530944F6
 static inline int   GET_GAME_TIMER()            { return invoke<int>(0x9CD27B0045628463); }
 static inline float GET_FRAME_TIME()            { return invoke<float>(0x15C40837039FFAF7); }
 static inline Vec3  GET_ENTITY_COORDS(int e, BOOL alive) { return invoke<Vec3>(0x3FEF770D40960D5A, e, alive); }
+static inline BOOL GET_GROUND_Z_FOR_3D_COORD(float x, float y, float z, float* ground) {
+    return invoke<BOOL>(0xC906A7DAB05C8D2B, x, y, z, ground, FALSE, FALSE);
+}
 static inline float GET_ENTITY_HEADING(int e)   { return invoke<float>(0xE83D4F9BA2A38914, e); }
 static inline Vec3  GET_ENTITY_FORWARD_VECTOR(int e) { return invoke<Vec3>(0x0A794A5A57F8DF91, e); }
 static inline float GET_ENTITY_SPEED(int e)     { return invoke<float>(0xD5037BA82E12416F, e); }

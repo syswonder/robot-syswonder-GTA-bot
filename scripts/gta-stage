@@ -36,6 +36,7 @@ anchor_heading_deg=270
 max_walk_mps=0.8
 lookahead_m=0.6
 scan_height_m=0.60
+ground_relative=1
 emit_state_hz=20
 emit_scan_hz=10
 scan_enabled=1
