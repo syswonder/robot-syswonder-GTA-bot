@@ -97,7 +97,8 @@ def main():
                     print(f"    ERROR: restored hash != original for {e['name']}")
                     incomplete = True
 
-    print("launch option: remove/restore WINEDLLOVERRIDES edits in Steam game properties if you added them.")
+    if any(e["name"] == "dinput8.dll" for e in manifest["entries"]):
+        print("launch option: remove/restore WINEDLLOVERRIDES edits in Steam game properties if you added them.")
     if not args.apply:
         print("[dry-run] no changes. Re-run with --apply.")
     else:
