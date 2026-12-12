@@ -218,10 +218,7 @@ def _on_depth(frame):
         _depth_drop("no_tf", type(exc).__name__)
         return
 
-    payload = bytearray(4 * width * height)
-    for i, value in enumerate(values):
-        struct.pack_into("<f", payload, i * 4,
-                         float("nan") if value is None else float(value))
+    payload = struct.pack(f"<{len(values)}f", *(math.nan if v is None else v for v in values))
 
     from sensor_msgs.msg import CameraInfo, Image
     image = Image()
@@ -232,7 +229,7 @@ def _on_depth(frame):
     image.encoding = "32FC1"
     image.is_bigendian = 0
     image.step = 4 * width
-    image.data = bytes(payload)
+    image.data = payload
 
     info = CameraInfo()
     info.header.stamp = stamp

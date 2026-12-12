@@ -27,7 +27,7 @@ import math
 import struct
 
 PROTO_VERSION = 1
-MAX_LINE = 64 * 1024
+MAX_LINE = 192 * 1024  # 320x200 packed depth is 170,668 base64 characters
 TTL_DEFAULT_MS = 500
 TTL_MIN_MS = 50
 TTL_MAX_MS = 2000
@@ -41,8 +41,8 @@ SCAN_RANGE_MAX = 12.0
 DEPTH_MAX_WIDTH = 64
 DEPTH_MAX_HEIGHT = 48
 DEPTH_MAX_PIXELS = 4096
-GPU_DEPTH_MAX_WIDTH = 160
-GPU_DEPTH_MAX_HEIGHT = 100
+GPU_DEPTH_MAX_WIDTH = 320
+GPU_DEPTH_MAX_HEIGHT = 200
 DEPTH_MAX_SPAN_S = 5.0
 DEPTH_RANGE_MIN = 0.20
 DEPTH_RANGE_MAX = 12.0
@@ -347,7 +347,11 @@ def validate_depth(msg: dict) -> dict:
             raise ProtocolError("bad_depth", "invalid packed depth encoding") from exc
         if len(data) != byte_count:
             raise ProtocolError("bad_depth", f"expected {byte_count} packed bytes")
-        raw = [mm / 1000.0 if mm else None for (mm,) in struct.iter_unpack("<H", data)]
+        # Packed uint16 samples are finite by construction. Keep this on the
+        # fast path: the same socket thread must also process odometry.
+        depth = [mm / 1000.0 if mm else None for (mm,) in struct.iter_unpack("<H", data)]
+        if any(d is not None and not range_min <= d <= range_max for d in depth):
+            raise ProtocolError("bad_depth", "packed sample outside range")
         camera = _require(msg, "rendered_camera")
         if not isinstance(camera, list) or len(camera) != 6:
             raise ProtocolError("bad_camera", "expected camera xyz and pitch, roll, yaw")
@@ -358,15 +362,15 @@ def validate_depth(msg: dict) -> dict:
         raw = _require(msg, "depth_m")
         if not isinstance(raw, list) or len(raw) != width * height:
             raise ProtocolError("bad_depth", f"expected {width * height} values")
-    depth = []
-    for i, value in enumerate(raw):
-        if value is None:
-            depth.append(None)
-            continue
-        d = _finite(value, f"depth_m[{i}]")
-        if d < range_min or d > range_max:
-            raise ProtocolError("bad_depth", f"depth_m[{i}]={d} outside range")
-        depth.append(d)
+        depth = []
+        for i, value in enumerate(raw):
+            if value is None:
+                depth.append(None)
+                continue
+            d = _finite(value, f"depth_m[{i}]")
+            if d < range_min or d > range_max:
+                raise ProtocolError("bad_depth", f"depth_m[{i}]={d} outside range")
+            depth.append(d)
 
     out = dict(msg)
     if gpu:

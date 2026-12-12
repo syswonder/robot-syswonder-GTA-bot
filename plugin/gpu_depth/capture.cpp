@@ -11,7 +11,7 @@ constexpr char kEffect[] = "GtaRobonixDepth.fx";
 constexpr char kProbeFlag[] = "GtaRobonixDepth\\probe";
 constexpr char kProbeTemp[] = "GtaRobonixDepth\\frame.tmp";
 constexpr char kProbeFrame[] = "GtaRobonixDepth\\frame.raw";
-constexpr uint64_t kIntervalMs = 200;
+constexpr uint64_t kIntervalMs = 100;
 
 effect_runtime* capture_runtime = nullptr;
 ID3D11Texture2D* staging = nullptr;
@@ -138,7 +138,7 @@ void capture(effect_runtime* runtime, reshade::api::command_list* list,
         }
         capture_runtime = runtime;
         probe = GetFileAttributesA(kProbeFlag) != INVALID_FILE_ATTRIBUTES;
-        reshade::log::message(reshade::log::level::info, "Robonix: reading world depth at 160x100");
+        reshade::log::message(reshade::log::level::info, "Robonix: reading world depth at 320x200");
     }
     readback.capture_ms = capture_ms;
     readback.source_width = width;

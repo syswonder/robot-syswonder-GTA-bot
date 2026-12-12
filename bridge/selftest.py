@@ -189,7 +189,11 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(out["height"], 2)
 
     def test_gpu_depth_full_frame_and_rejections(self):
-        width, height = 160, 100
+        for width, height in ((160, 100), (320, 200)):
+            with self.subTest(width=width):
+                self.check_gpu_frame(width, height)
+
+    def check_gpu_frame(self, width, height):
         millimetres = [0, 200, 1234, 12000] * (width * height // 4)
         packed = base64.b64encode(struct.pack(f"<{len(millimetres)}H", *millimetres)).decode()
         msg = depth_msg(width=width, height=height)
@@ -198,11 +202,18 @@ class TestValidation(unittest.TestCase):
                    depth_mm_le_base64=packed, capture_span_s=0)
         wire = P.encode(msg)
         self.assertLess(len(wire), P.MAX_LINE)
-        result = P.validate_depth(P.LineFramer().feed(wire)[0])
+        framer = P.LineFramer()
+        messages = []
+        for start in range(0, len(wire), 8192):
+            messages.extend(framer.feed(wire[start:start + 8192]))
+        self.assertEqual(len(messages), 1)
+        result = P.validate_depth(messages[0])
         self.assertEqual(result["depth_m"][:4], [None, 0.2, 1.234, 12.0])
         self.assertEqual(result["rendered_camera"], msg["rendered_camera"])
         for invalid in (
-            dict(msg, width=161),
+            dict(msg, width=321),
+            dict(msg, height=201),
+            dict(msg, range_min=0.3),
             dict(msg, depth_mm_le_base64=packed[:-1]),
             dict(msg, depth_mm_le_base64="!" + packed[1:]),
             dict(msg, rendered_camera=msg["rendered_camera"][:-1]),

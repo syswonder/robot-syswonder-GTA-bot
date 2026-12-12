@@ -3,8 +3,8 @@
 #include <cstdint>
 
 namespace gpu_depth {
-constexpr uint32_t kWidth = 160;
-constexpr uint32_t kHeight = 100;
+constexpr uint32_t kWidth = 320;
+constexpr uint32_t kHeight = 200;
 constexpr uint32_t kPixels = kWidth * kHeight;
 
 struct Frame {

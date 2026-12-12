@@ -11,8 +11,8 @@ sampler2D WorldDepthSample
 
 texture2D DepthOutput
 {
-    Width = 160;
-    Height = 100;
+    Width = 320;
+    Height = 200;
     Format = R32F;
 };
 sampler2D DepthOutputSample { Texture = DepthOutput; };

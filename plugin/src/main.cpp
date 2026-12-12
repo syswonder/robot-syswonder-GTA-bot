@@ -27,7 +27,9 @@
 namespace {
 
 constexpr int kProtoVersion = 1;
-constexpr int kMaxLine = 64 * 1024;
+constexpr int kMaxLine = 64 * 1024;  // inbound commands
+constexpr int kDepthLine = 192 * 1024;
+static_assert(4 * ((gpu_depth::kPixels * 2 + 2) / 3) + 1024 <= kDepthLine);
 constexpr int kScanBins = lidar::rays;  // physical horizontal rays per batch
 constexpr int kScanMaxInFlight = 8;        // shape-tests outstanding at once
 constexpr int kScanMaxHandleAttempts = 2;  // bounded skip for invalid handles
@@ -124,7 +126,7 @@ struct Shared {
     uint32_t out_points_len;
     char out_points[16384];
     uint32_t out_depth_len;
-    char out_depth[kMaxLine];
+    char out_depth[kDepthLine];
 } g_shared;
 
 volatile LONG g_running = 0;   // net thread keep-alive
@@ -437,7 +439,7 @@ DWORD WINAPI net_thread_proc(LPVOID) {
             g_shared.points_dirty = false;
             bool have_depth = g_shared.depth_dirty;
             uint32_t dlen = g_shared.out_depth_len;
-            char dbuf[kMaxLine];
+            static char dbuf[kDepthLine];
             if (have_depth) std::memcpy(dbuf, g_shared.out_depth, dlen);
             g_shared.depth_dirty = false;
             LeaveCriticalSection(&g_cs);
@@ -1142,7 +1144,7 @@ void gpu_depth_tick(uint64_t ms, bool ready) {
     const float half_tan = std::tan(camera->fov * radians / 2.f);
     const float fy = gpu_depth::kHeight / (2.f * half_tan);
     const float fx = gpu_depth::kWidth * frame.source_height / (2.f * half_tan * frame.source_width);
-    static char buf[kMaxLine];
+    static char buf[kDepthLine];
     int off = std::snprintf(buf, sizeof(buf),
         "{\"v\":%d,\"type\":\"depth\",\"session\":\"%s\",\"seq\":%llu,\"t_game\":%.3f,"
         "\"capture_span_s\":0,\"width\":%u,\"height\":%u,"
