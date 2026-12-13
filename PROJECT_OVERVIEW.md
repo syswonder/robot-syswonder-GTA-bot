@@ -43,6 +43,11 @@
 
 使用 `python3 bridge/selftest.py` 检查桥协议。准备好室外服务后，运行 `python3 scripts/lidar3d_check.py` 和 `python3 scripts/outdoor_perception_check.py` 验证传感器和局部地图。实机启动和录制方法见[使用说明](README.md)。
 
+
+## RGB 录制验证
+
+在故事模式下，室内、出门和街边三次测试分别采集了 71、146 和 116 帧，平均约 5 Hz。MCAP 与 MP4 帧数一致。录制时长包含话题发现时间，分析帧间隔时使用图像头时间戳。
+
 ## 障碍物排查
 
 1. **确认启动版本和类别。** 检查 ASI SHA、插件 `session` 和 `/api/collision` 的 `flags`、`pending_flags`。用 `23` 复现默认室外模式，`17` 仅保留世界与物体，`21` 额外开启行人，或停用运动后在有可见行人的固定站位短时用 `4` 做隔离，完成后还原进入测试前的掩码。掩码在 GTA 重启后重新回到默认。
