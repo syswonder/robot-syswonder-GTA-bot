@@ -1,5 +1,12 @@
 manifestVersion: 1
 name: gta-robonix-deploy
+catalog:
+  name: robonix.robot.syswonder.gta_bot
+  version: 0.1.0
+  description: Community GTA V Legacy story-mode walking robot with RGB, laser scans, odometry and Nav2 integration.
+  license: LicenseRef-UNLICENSED
+  tags: [robot, simulation, gta-v, ros2, navigation, rgb]
+  maintainers: ["ZZJJWarth <ZZJJWarth@users.noreply.github.com>"]
 
 # Dedicated ports, ROS domain and container for this deployment.
 env:
@@ -38,13 +45,18 @@ primitive:
       camera_forward_m: 0.20
       camera_height_m: 1.0
       floor_height_m: 0.0
-      laser_height_m: 1.0
+      laser_height_m: 0.60
       depth_max_age_s: 2.5
       publish_hz: 20
       cmd_ttl_ms: 500
       stale_s: 2.0
       max_linear_mps: 1.0
       max_angular_rps: 1.5
+
+  - name: gta_rgb
+    path: ./gta_rgb
+    config:
+      display: ":52"
 
 service:
   - name: gta_static_map

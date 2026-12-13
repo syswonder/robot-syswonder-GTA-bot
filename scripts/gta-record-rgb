@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Record the game camera through rbnx-api-monitor without activating motion.
+set -eo pipefail
+monitor_dir="${RBNX_API_MONITOR_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gta-robonix/monitor}"
+tool="$monitor_dir/tools/record_gta_rgb.py"
+if [[ ! -f "$tool" ]]; then
+    echo "Missing $tool. Set RBNX_API_MONITOR_DIR to the Monitor checkout with RGB recording." >&2
+    exit 2
+fi
+source "$(dirname "$0")/ros-env.sh"
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-73}"
+export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
+exec python3 "$tool" "$@"

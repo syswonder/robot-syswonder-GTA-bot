@@ -1,12 +1,13 @@
 """Publish the GTA game window as a view-only ROS 2 RGB stream."""
 
+from io import BytesIO
 import os
 from pathlib import Path
 import re
 import subprocess
 import time
 
-from PIL import ImageGrab
+from PIL import Image as PillowImage
 from robonix_api import Err, Ok, Primitive
 from robonix_api.ros import RosBackend
 from sensor_msgs.msg import Image
@@ -52,7 +53,15 @@ def capture(display):
         _game_window = int(entry.group(1), 16)
     if not is_gta_window(display, _game_window):
         raise OSError("The captured window does not belong to GTA5.exe")
-    return ImageGrab.grab(xdisplay=display, window=_game_window)
+    # Pillow's X11 ImageGrab ignores window= and grabs the root screen.
+    # Read the verified window by ID, never fall back to the desktop.
+    data = subprocess.check_output(
+        ["import", "-display", display, "-silent", "-window", hex(_game_window),
+         "-resize", "640x400>", "-depth", "8", "ppm:-"],
+        stderr=subprocess.DEVNULL, timeout=1.0,
+    )
+    with PillowImage.open(BytesIO(data), formats=["PPM"]) as image:
+        return image.convert("RGB")
 
 
 @gta_rgb.on_init
@@ -65,21 +74,27 @@ def init(config):
         return Err("GTA RGB requires its isolated display :52")
     runtime_dir = Path(os.getenv("XDG_RUNTIME_DIR") or os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache")
     xauth = Path(config.get("xauthority", runtime_dir / "gta-robonix/xvnc-xauth-52"))
-    if not xauth.is_file():
-        return Err(f"Missing GTA display authority: {xauth}")
     os.environ["XAUTHORITY"] = str(xauth)
 
     node = RosBackend.get().node
+    # Large best-effort frames can be lost even by a local rosbag2 recorder.
     publisher = gta_rgb.create_publisher(
         "robonix/primitive/camera/rgb", topic="/gta/camera/rgb", msg_type=Image,
-        qos="best_effort",
+        qos="reliable",
     )
     _game_window = None
     _last_warning = -10.0
 
     def tick():
         global _game_window, _last_warning
+        if not publisher.get_subscription_count():
+            _game_window = None
+            return
         try:
+            # The outdoor stack may start before Xvnc creates its authority.
+            if not xauth.is_file():
+                raise OSError(f"Waiting for GTA display authority: {xauth}")
+            stamp = node.get_clock().now().to_msg()
             frame = capture(display)
         except (OSError, subprocess.SubprocessError) as exc:
             _game_window = None
@@ -88,8 +103,6 @@ def init(config):
                 print(f"[gta_rgb] Waiting for GTA game view: {exc}", flush=True)
                 _last_warning = now
             return
-        stamp = node.get_clock().now().to_msg()
-        frame.thumbnail((640, 400))
         message = Image()
         message.header.stamp = stamp
         message.header.frame_id = "gta_game_view"

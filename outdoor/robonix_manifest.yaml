@@ -39,6 +39,11 @@ primitive:
     # GtaRobonix.ini anchor_heading_deg=270 gives an east-aligned odom x-axis.
     rtk_yaw_offset_deg: 0.0
 
+- name: gta_rgb
+  path: ../gta_rgb
+  config:
+    display: ":52"
+
 service:
 - name: local_mapping
   path: ../services/service-local-mapping-rbnx

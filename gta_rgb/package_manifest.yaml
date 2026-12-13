@@ -4,7 +4,7 @@ package:
   name: robonix.primitive.gta_rgb
   version: 0.1.0
   license: UNLICENSED
-  description: GTA V offscreen game view for Robonix Scene.
+  description: GTA V game window as a ROS 2 rgb8 camera for Scene and local recording.
 
 build: bash run.sh build
 start: bash run.sh start
