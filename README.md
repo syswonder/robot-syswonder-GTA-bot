@@ -15,7 +15,7 @@
 
 | 部署清单 | ROS_DOMAIN_ID | 用途 |
 | --- | --- | --- |
-| [根清单](robonix_manifest.yaml) | 72 | 社区目录入口，仓库内的桥、RGB 和静态地图，加上外部 Nav2 服务 |
+| [根清单](robonix_manifest.yaml) | 72 | 社区目录入口，游戏桥、RGB、地图服务和基于实时扫描的 Nav2 短程导航 |
 | [室外清单](outdoor/robonix_manifest.yaml) | 73 | 室外导航，启动前配置 `GTA_SERVICES_DIR` |
 
 两个部署共用游戏桥端口 55900，请一次只运行一个。Linux 主机需要 Robonix CLI、uv、ROS 2 Lyrical、Fast DDS 和对应的 Nav2 容器环境。游戏端使用 Steam、Proton 和本仓库的 ASI 插件。请先按[项目说明](PROJECT_OVERVIEW.md)核对安装路径、插件和图形设备。RGB 采集另需 Xvnc、tmux、xauth、xwininfo、xprop 和 ImageMagick 的 `import`。
@@ -42,6 +42,10 @@ rbnx boot -f robonix_manifest.yaml --no-update-check
 ```
 
 Robonix 停止时保留独立的游戏和 Steam 进程。通过游戏菜单退出游戏后，根清单使用 `rbnx shutdown -f robonix_manifest.yaml`，室外清单使用 `./scripts/gta-outdoor down`。仅运行桥的模拟后端不会生成游戏图像。
+
+根清单下，Nav2 用实时雷达构建跟随角色的 24×24 米全局代价地图和 3×3 米局部代价地图。目标需在当前窗口内。地图服务提供 `map → gta_odom` 变换，`/gta/map` 默认发布的 8×6 米房间只用于模拟验证。长距离街区导航请使用室外清单。
+
+在游戏和其他 GTA 部署均已退出时，可运行 `./scripts/gta-e2e run` 验证模拟导航。脚本启动模拟后端和根清单，检查四个组件，向 Nav2 发送目标并校验终点误差。
 
 ## 用 rbnx-api-monitor 录制 RGB
 

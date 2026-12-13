@@ -2,7 +2,7 @@
 #
 # Topics resolved from Atlas providers:
 #   __ROBONIX_MAP_TOPIC__  -> /gta/map   (gta_static_map, transient_local)
-#   __ROBONIX_SCAN_TOPIC__ -> /gta/scan  (gta_primitive, 72-bin LaserScan)
+#   __ROBONIX_SCAN_TOPIC__ -> /gta/scan  (gta_primitive, LaserScan)
 # TF: map -> gta_odom (static, map provider)
 #     gta_odom -> gta_base_link (dynamic, gta_primitive)
 #     gta_base_link -> gta_laser (static, gta_primitive)
@@ -119,11 +119,14 @@ local_costmap:
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: true
+        # The game reports world elevation, including streets above the origin.
+        max_obstacle_height: 2000.0
         observation_sources: scan
         scan:
           topic: "__ROBONIX_SCAN_TOPIC__"
           inf_is_valid: true
-          max_obstacle_height: 2.0
+          min_obstacle_height: -1000.0
+          max_obstacle_height: 2000.0
           marking: true
           clearing: true
       inflation_layer:
@@ -142,22 +145,25 @@ global_costmap:
       update_frequency: 2.0
       publish_frequency: 1.0
       resolution: 0.10
-      rolling_window: false
+      # The 8 x 6 m fixture is only for the simulator. In story mode the
+      # character can spawn kilometres away, so plan from current scans.
+      rolling_window: true
+      width: 24
+      height: 24
       track_unknown_space: true
-      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
-      static_layer:
-        plugin: "nav2_costmap_2d::StaticLayer"
-        map_subscribe_transient_local: true
-        enabled: true
-        map_topic: "__ROBONIX_MAP_TOPIC__"
+      plugins: ["obstacle_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: true
+        max_obstacle_height: 2000.0
         observation_sources: scan
         scan:
           topic: "__ROBONIX_SCAN_TOPIC__"
           inf_is_valid: true
-          max_obstacle_height: 2.0
+          min_obstacle_height: -1000.0
+          max_obstacle_height: 2000.0
+          obstacle_max_range: 11.0
+          raytrace_max_range: 12.0
           marking: true
           clearing: true
       inflation_layer:
