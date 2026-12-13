@@ -20,20 +20,28 @@
 
 两个部署共用游戏桥端口 55900，请一次只运行一个。Linux 主机需要 Robonix CLI、uv、ROS 2 Lyrical、Fast DDS 和对应的 Nav2 容器环境。游戏端使用 Steam、Proton 和本仓库的 ASI 插件。请先按[项目说明](PROJECT_OVERVIEW.md)核对安装路径、插件和图形设备。RGB 采集另需 Xvnc、tmux、xauth、xwininfo、xprop 和 ImageMagick 的 `import`。
 
-从仓库根目录启动社区配置，保持进程运行。
+从仓库根目录启动社区配置。准备好游戏和后台显示依赖后，可以让 Robonix 同时请求 Steam 启动 GTA。请先正常退出其他显示器上运行的 Steam。
+
+```bash
+GTA_LAUNCH_GAME=1 rbnx boot -f robonix_manifest.yaml --no-update-check
+```
+
+保持这个终端运行。另开终端用 `./scripts/gta-offscreen status` 查看窗口，必要时运行 `./scripts/gta-viewer`，在游戏中选择故事模式。Robonix 服务进入 ACTIVE 时，Steam 可能还在加载。相机开始出帧后，仍需等待剧情角色可控才能导航。
+
+若已启动游戏或只需要机器人服务，省略开关即可。
 
 ```bash
 rbnx boot -f robonix_manifest.yaml --no-update-check
 ```
 
-室外配置使用 `./scripts/gta-outdoor up`。在另一终端启动后台游戏，进入故事模式并确认能看到游戏窗口。
+室外配置使用 `./scripts/gta-outdoor up`，也支持上述开关。若要分开启动游戏，在另一终端执行以下命令。
 
 ```bash
 ./scripts/gta-offscreen launch
 ./scripts/gta-offscreen status
 ```
 
-退出游戏后，根清单使用 `rbnx shutdown -f robonix_manifest.yaml`，室外清单使用 `./scripts/gta-outdoor down`。仅运行桥的模拟后端不会生成游戏图像。
+Robonix 停止时保留独立的游戏和 Steam 进程。通过游戏菜单退出游戏后，根清单使用 `rbnx shutdown -f robonix_manifest.yaml`，室外清单使用 `./scripts/gta-outdoor down`。仅运行桥的模拟后端不会生成游戏图像。
 
 ## 用 rbnx-api-monitor 录制 RGB
 

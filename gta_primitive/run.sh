@@ -17,6 +17,10 @@ case "${1:-}" in
         rbnx codegen -p "$package_dir" --python "$python_bin"
         ;;
     start)
+        # Keep headless simulation and already-running games independent of Steam.
+        if [[ "${GTA_LAUNCH_GAME:-0}" == 1 ]] && ! pgrep -u "$UID" -x GTA5.exe >/dev/null; then
+            "$repo_dir/scripts/gta-offscreen" launch
+        fi
         set +u
         source "$package_dir/../scripts/ros-env.sh"
         set -u

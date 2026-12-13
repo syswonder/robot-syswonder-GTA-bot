@@ -16,6 +16,7 @@ cd "$REPO"
 
 ATLAS="${GTA_ATLAS:-127.0.0.1:55292}"
 export GTA_ATLAS="$ATLAS"
+export GTA_LAUNCH_GAME=0
 export ROBONIX_ATLAS="$ATLAS"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-72}"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
@@ -101,6 +102,7 @@ want = {
     "gta_primitive": {"robonix/primitive/chassis/odom",
                       "robonix/primitive/lidar/lidar",
                       "robonix/primitive/chassis/twist_in"},
+    "gta_rgb": {"robonix/primitive/camera/rgb"},
     "gta_static_map": {"robonix/service/map/occupancy_grid"},
     "nav2": {"robonix/service/navigation/navigate"},
 }
